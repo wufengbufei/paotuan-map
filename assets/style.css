@@ -250,13 +250,21 @@ body.workbench-page {
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: 1fr 322px;
+  grid-template-columns: 120px 1fr 322px;
   position: relative;
+}
+
+/* Left olive margin strip matching Figure 1 */
+.side-ad {
+  grid-column: 1;
+  grid-row: 1;
+  width: 120px;
+  background: rgba(180, 200, 170, 0.15);
 }
 
 /* Right Sidebar — Parchment & Olive matching css/panel.css */
 .sidebar {
-  grid-column: 2;
+  grid-column: 3;
   grid-row: 1;
   background: linear-gradient(180deg, rgba(240, 228, 200, 0.78), rgba(225, 210, 178, 0.68));
   border-left: 1px solid var(--line);
@@ -510,23 +518,27 @@ select.vtt-select option {
   color: #f5ecd8;
 }
 
-/* Main Canvas Stage — Warm dark walnut cartographer's desk matching css/base.css & stage.css */
+/* Main Canvas Stage — Warm dark walnut cartographer's desk matching Figure 1 */
 .stage-wrap {
-  grid-column: 1;
+  grid-column: 2;
   grid-row: 1;
   position: relative;
   min-width: 0;
   min-height: 0;
+  padding: 16px 16px 12px;
   background: radial-gradient(ellipse at 55% 45%, #2a2014 0%, #18120a 100%);
   overflow: hidden;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
 }
 
 .canvas-viewport {
+  order: 1;
+  flex: 1;
+  min-height: 0;
   width: 100%;
-  height: 100%;
   overflow: hidden;
   position: relative;
   cursor: grab;
@@ -545,12 +557,14 @@ select.vtt-select option {
   display: flex;
   align-items: center;
   justify-content: center;
+  max-width: 100%;
+  max-height: 100%;
 }
 
 canvas#mapCanvas {
   display: block;
-  max-width: calc(100vw - 362px);
-  max-height: calc(100vh - 110px);
+  max-width: calc(100% - 18px);
+  max-height: calc(100% - 18px);
   width: auto;
   height: auto;
   border-radius: 3px;
@@ -558,18 +572,27 @@ canvas#mapCanvas {
   background: #18120a;
 }
 
-/* Floating Stage HUD — Matching World Map's .stagebar */
+/* Bottom Stage Toolbar — Matching Figure 1's .stagebar (no map overlap) */
 .stage-hud-top {
-  position: absolute;
-  top: 14px;
-  left: 14px;
-  right: 14px;
+  order: 2;
+  position: static;
+  flex: none;
+  margin-top: 11px;
+  width: auto;
+  max-width: 100%;
   display: flex;
-  justify-content: space-between;
+  justify-content: center;
   align-items: center;
-  pointer-events: none;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 9px 18px;
+  border-radius: 10px;
+  background: rgba(28, 20, 10, 0.84);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(180, 150, 100, 0.22);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+  pointer-events: auto;
   z-index: 15;
-  gap: 10px;
 }
 
 .hud-group {
@@ -577,30 +600,39 @@ canvas#mapCanvas {
   display: flex;
   align-items: center;
   gap: 6px;
-  background: rgba(28, 20, 10, 0.84);
-  border: 1px solid rgba(180, 150, 100, 0.30);
-  border-radius: 9px;
-  padding: 5px 8px;
-  backdrop-filter: blur(8px);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+  background: none;
+  border: none;
+  padding: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+.hud-group + .hud-group {
+  padding-left: 10px;
+  border-left: 1px solid rgba(200, 170, 120, 0.4);
 }
 
 .hud-btn {
-  background: transparent;
-  border: 1px solid transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  padding: 0 11px;
+  background: rgba(60, 48, 28, 0.6);
+  border: 1px solid rgba(180, 150, 100, 0.35);
   color: #d8c898;
   border-radius: 5px;
-  padding: 4px 9px;
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
+  white-space: nowrap;
   transition: all 0.14s;
 }
 
 .hud-btn:hover {
-  color: #f4e6c2;
-  background: rgba(90, 72, 42, 0.55);
-  border-color: rgba(200, 170, 120, 0.4);
+  color: #f0e0b0;
+  background: rgba(80, 60, 30, 0.75);
+  border-color: rgba(220, 190, 130, 0.6);
 }
 
 .hud-btn.active {
@@ -611,7 +643,7 @@ canvas#mapCanvas {
 
 .hud-zoom-val {
   font-family: Georgia, 'Times New Roman', serif;
-  font-size: 12px;
+  font-size: 12.5px;
   color: #e8d8b0;
   min-width: 42px;
   text-align: center;
@@ -621,9 +653,9 @@ canvas#mapCanvas {
 /* Collapsible DM Notes Drawer — Parchment Modal Style */
 .dm-drawer {
   position: absolute;
-  top: 62px;
-  right: 14px;
-  bottom: 14px;
+  top: 16px;
+  right: 16px;
+  bottom: 74px;
   width: 310px;
   background: linear-gradient(180deg, rgba(244, 238, 222, 0.97), rgba(226, 220, 200, 0.97));
   border: 1px solid var(--line);
@@ -634,6 +666,20 @@ canvas#mapCanvas {
   flex-direction: column;
   z-index: 20;
   transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.dm-drawer .hud-btn {
+  height: 28px;
+  padding: 0 8px;
+  background: transparent;
+  border-color: var(--line-2);
+  color: var(--brass);
+}
+
+.dm-drawer .hud-btn:hover {
+  background: var(--brass);
+  border-color: var(--brass);
+  color: #f5ecd8;
 }
 
 .dm-drawer.collapsed {
@@ -869,10 +915,44 @@ canvas#mapCanvas {
   color: var(--brass);
 }
 
+.site-foot {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 8px 16px;
+  border-top: 1px solid var(--line);
+  background: rgba(180, 200, 170, 0.12);
+}
+
+.site-foot a {
+  font-size: 11px;
+  color: var(--txt-3);
+  text-decoration: none;
+  letter-spacing: 0.04em;
+}
+
+.site-foot a:hover {
+  color: var(--brass);
+}
+
 /* ---------------- Responsive ---------------- */
 @media (max-width: 1120px) {
   .brand-sub {
     display: none;
+  }
+  .side-ad {
+    display: none;
+  }
+  .workbench {
+    grid-template-columns: 1fr 288px;
+  }
+  .stage-wrap {
+    grid-column: 1;
+  }
+  .sidebar {
+    grid-column: 2;
   }
 }
 
@@ -902,6 +982,9 @@ canvas#mapCanvas {
   .workbench {
     grid-template-columns: 1fr;
   }
+  .side-ad {
+    display: none;
+  }
   .sidebar {
     grid-column: auto;
     grid-row: auto;
@@ -912,17 +995,20 @@ canvas#mapCanvas {
     grid-column: auto;
     grid-row: auto;
     min-height: 68vh;
+    padding: 10px 10px 8px;
     flex-direction: column;
   }
   .stage-hud-top {
-    position: static;
-    width: 100%;
-    padding: 10px 12px 4px;
-    flex-wrap: wrap;
+    padding: 8px 10px;
+    gap: 6px;
+  }
+  .hud-group + .hud-group {
+    padding-left: 0;
+    border-left: none;
   }
   canvas#mapCanvas {
     max-width: 94vw;
-    max-height: 64vh;
+    max-height: 60vh;
   }
   .dm-drawer {
     width: calc(100% - 28px);

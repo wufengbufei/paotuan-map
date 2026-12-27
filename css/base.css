@@ -1,6 +1,16 @@
 /* =========================================================
    奇幻地图 / base — 设计令牌・基座・头部
    ========================================================= */
+@font-face{
+  font-family:'Noto Serif SC';
+  src:url('../assets/fonts/noto-serif-sc-400.woff2') format('woff2');
+  font-weight:400; font-style:normal; font-display:swap;
+}
+@font-face{
+  font-family:'Noto Serif SC';
+  src:url('../assets/fonts/noto-serif-sc-700.woff2') format('woff2');
+  font-weight:700; font-style:normal; font-display:swap;
+}
 :root{
   --paper:#f4ecdb; --paper-d:#e8dcbc;
   --bg0:#ccd8bc; --bg1:#e9ece0; --bg2:#bcc8a8; --bg3:#aab898;
@@ -38,11 +48,11 @@ header{
 }
 .brand{display:flex;align-items:baseline;gap:10px;min-width:0;justify-self:start}
 .brand h1{
-  font-family:var(--zh); font-weight:700; letter-spacing:.12em;
+  font-family:'Noto Serif SC','Songti SC','SimSun',Georgia,serif; font-weight:700; letter-spacing:.12em;
   font-size:clamp(16px,1.8vw,22px); color:var(--brass); white-space:nowrap;
   text-shadow:0 1px 0 rgba(255,255,255,.65); line-height:1.15;
 }
-.brand .sub{font-size:12px;color:var(--txt-3);letter-spacing:.04em;white-space:nowrap}
+.brand .sub{font-family:'Noto Serif SC','Songti SC','SimSun',Georgia,serif;font-size:12px;color:var(--txt-3);letter-spacing:.04em;white-space:nowrap}
 .hdr-sp{flex:1}
 .hdr-ad{flex:none;width:468px;height:40px;
   display:flex;align-items:center;justify-content:center;
