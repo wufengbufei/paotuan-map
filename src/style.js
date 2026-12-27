@@ -1,5 +1,5 @@
 /* =========================================================
-   跑团地图 / style — 5种样式（全彩 / 羊皮纸 / 绘地图 / 水墨 / 黑白）
+   西幻世界地图 / style — 5种画风（全彩 / 羊皮纸 / 手绘彩图 / 炭墨版画 / 黑白）
    ========================================================= */
 (function(root){
 "use strict";
@@ -69,7 +69,7 @@ const STYLES={
     frame:{color:'#5a482a',accent:'#a8854f'}
   },
   pictorial:{
-    id:'pictorial', label:'绘地图', base:'raster', pal:PAL_PICT,
+    id:'pictorial', label:'手绘彩图', base:'raster', pal:PAL_PICT,
     autoSymbols:true,
     ice:{col:[238,242,240],a:0.86,dot:'rgba(100,118,118,.38)'},
     paper:[226,218,196], shade:true, shadeStrength:0.45, texture:'grain', haze:false, vignette:'warm',
@@ -86,7 +86,7 @@ const STYLES={
     frame:{color:'#564428',accent:'#b87e3c'}
   },
   sumi:{
-    id:'sumi', label:'水墨', base:'raster', pal:PAL_SUMI,
+    id:'sumi', label:'炭墨版画', base:'raster', pal:PAL_SUMI,
     ice:{col:[246,245,240],a:0.78,dot:'rgba(70,74,78,.28)'},
     paper:[236,232,218], shade:true, shadeStrength:0.82, texture:'washi', haze:true, vignette:'none',
     shadeTint:{sun:[246,244,236],shadow:[44,48,52]},

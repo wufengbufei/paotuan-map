@@ -5,9 +5,9 @@
 <meta name="baidu_union_verify" content="88eeb2008d9db412ac10f40e9f5c982e">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>中文TRPG地图生成器 — TRPG 地图工作台</title>
-<meta name="description" content="七合一中文跑团地图工作台：世界地图（全彩/羊皮纸/绘地图/水墨/黑白、奇观地标、省界、国徽、测距、3D 视图）与地牢、洞穴/林间、住所、城市、村庄、海岸 VTT 战棋地图生成。">
+<meta name="description" content="六合一西幻中文跑团地图工作台：世界地图（全彩/羊皮纸/手绘彩图/炭墨版画/黑白、奇观地标、省界、纹章盾徽、测距、3D 视图）与地牢、洞穴/林间、城市、村庄、海岸 VTT 战棋地图生成。">
 <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="css/base.css?v=7">
+<link rel="stylesheet" href="css/base.css?v=8">
 <link rel="stylesheet" href="css/panel.css?v=4">
 <link rel="stylesheet" href="css/stage.css?v=5">
 <link rel="stylesheet" href="css/modal.css?v=4">
@@ -23,7 +23,6 @@
     <a class="stab active" href="./index.html">世界地图</a>
     <a class="stab" href="./generators/dungeon/index.html">地牢</a>
     <a class="stab" href="./generators/cave/index.html">洞穴与林间</a>
-    <a class="stab" href="./generators/dwelling/index.html">住所</a>
     <a class="stab" href="./generators/city/index.html">城市</a>
     <a class="stab" href="./generators/village/index.html">村庄</a>
     <a class="stab" href="./generators/coast/index.html">海岸</a>
@@ -77,7 +76,7 @@
       <button class="ibtn icon-only" id="btnZoomIn" title="放大">
         <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M8 11h6"/><path d="M11 8v6"/><path d="M20 20l-4.3-4.3"/></svg>
       </button>
-      <button class="ibtn" id="btnZoomReset" title="恢复显示 (R)"><span class="lbl">等倍</span></button>
+      <button class="ibtn" id="btnZoomReset" title="恢复显示 (R)"><span class="lbl">适应</span></button>
       <span class="sep"></span>
       <button class="ibtn" id="btn3d" title="立体观赏 (D)">
         <svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5"/><path d="M12 12v9"/></svg>
@@ -194,7 +193,7 @@
       <span class="v" id="v3dShV">0.55</span>
     </div>
     <div class="tg" id="v3dSpin"><span class="dot"></span><span>视角旋转</span></div>
-    <div class="tg" id="v3dLabels"><span class="dot"></span><span>国・地名</span></div>
+    <div class="tg" id="v3dLabels"><span class="dot"></span><span>国名与地名</span></div>
     <div class="tg" id="v3dRoutes"><span class="dot"></span><span>道路与航路</span></div>
     <div class="tg" id="v3dBorders"><span class="dot"></span><span>国境光壁</span></div>
     <div class="tg" id="v3dFrontier"><span class="dot"></span><span>边境光壁</span></div>
@@ -212,18 +211,18 @@
 <script src="src/terrain.js?v=5"></script>
 <script src="src/climate.js?v=3"></script>
 <script src="src/hydrology.js?v=3"></script>
-<script src="src/biome.js?v=2"></script>
+<script src="src/biome.js?v=3"></script>
 <script src="src/seaice.js?v=2"></script>
-<script src="src/names.js?v=3"></script>
+<script src="src/names.js?v=4"></script>
 <script src="src/world.js?v=4"></script>
-<script src="src/pipeline.js?v=5"></script>
-<script src="src/style.js?v=7"></script>
+<script src="src/pipeline.js?v=6"></script>
+<script src="src/style.js?v=8"></script>
 <script src="src/render.js?v=7"></script>
 <script src="src/symbols.js?v=4"></script>
-<script src="src/decor.js?v=4"></script>
-<script src="src/exporters.js?v=3"></script>
-<script src="src/lore.js?v=5"></script>
-<script src="src/view3d.js?v=3"></script>
-<script src="src/ui.js?v=24"></script>
+<script src="src/decor.js?v=6"></script>
+<script src="src/exporters.js?v=4"></script>
+<script src="src/lore.js?v=7"></script>
+<script src="src/view3d.js?v=4"></script>
+<script src="src/ui.js?v=27"></script>
 </body>
 </html>

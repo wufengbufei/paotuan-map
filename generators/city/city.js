@@ -30,8 +30,8 @@
   let renderScale = E.displayScale();
   let lastData = null;
 
-  const CITY_PREFIX = ['白石', '金穗', '银港', '霜冠', '红松', '风语', '晨钟', '狮心', '碧水', '铁岩', '鸦岭', '琥珀'];
-  const CITY_SUFFIX = ['城', '堡', '港', '镇', '要塞', '市'];
+  const CITY_PREFIX = ['白石', '金穗', '银港', '霜冠', '狮心', '铁砧', '鸦岭', '琥珀', '圣盾', '狼堡', '黑水', '高塔', '红橡', '龙港'];
+  const CITY_SUFFIX = ['城', '堡', '港', '镇', '要塞', '自由市'];
 
   const ROOF_PALETTES = [
     { highlight: '#c36449', shaded: '#883e2a', ridge: '#4a1f13' }, // terracotta
@@ -45,12 +45,12 @@
   const SLATE_ROYAL = { highlight: '#4c6582', shaded: '#2f4259', ridge: '#18222e' };
 
   const DISTRICT_NAMES = [
-    { name: '工匠坊区', desc: '铁匠铺、皮革坊与炼金作坊林立，炉火昼夜不息。' },
-    { name: '旧城民居', desc: '红瓦木屋密布的安静街巷，本地居民与小旅店聚集于此。' },
-    { name: '商行仓库区', desc: '马车穿梭于宽敞货栈之间，行会账房与镖局驻扎于此。' },
-    { name: '贵族宅邸区', desc: '石墙庭院与私人花园，城中名门与富商在此聚居。' },
-    { name: '贫民窄巷', desc: '低矮木屋挤在曲折巷道里，盗贼公会的眼线遍布街角。' },
-    { name: '学者书院区', desc: '书院、抄经房与星象塔相邻，学者与法师常在此议事。' }
+    { name: '工匠行会区', desc: '铁匠铺、皮革坊与炼金工坊林立，矮人与人族匠人昼夜敲打锻炉。' },
+    { name: '旧城街区', desc: '红瓦半木屋密布的安静街巷，本地市民与橡木桶旅馆聚集于此。' },
+    { name: '商会货栈区', desc: '篷车穿梭于宽敞货栈之间，商人工会账房与佣兵护卫驻扎于此。' },
+    { name: '贵族庄园区', desc: '石墙庭院与修剪齐整的私人花园，王室贵族与富商在此聚居。' },
+    { name: '暗巷旧区', desc: '低矮木屋挤在曲折石巷里，盗贼公会的眼线遍布酒馆与街角。' },
+    { name: '法师学院区', desc: '奥术尖塔、羊皮抄经室与星象台相邻，学者与法师常在此议事。' }
   ];
 
   const CROP_COLORS = ['#c9ab5a', '#a9b55c', '#8fa752', '#b89a62', '#d2bb6c', '#9caf5e'];
@@ -528,10 +528,10 @@
       { name: '中央集市广场', x: plaza.x, y: plaza.y, desc: '石砌喷泉与商贩摊位环绕，告示牌上贴着最新悬赏委托。' }
     ];
     if (temple) {
-      districts.push({ name: '大神殿', x: temple.x, y: temple.y, desc: '彩窗穹顶的石砌神殿，钟声每日三次回荡全城，祭司提供治疗与祝福。' });
+      districts.push({ name: '圣光大教堂', x: temple.x, y: temple.y, desc: '彩绘玻璃穹顶的石砌大教堂，钟声每日三次回荡全城，牧师提供治疗与祝福。' });
     }
     if (citadel) {
-      districts.push({ name: '领主内堡', x: citadel.x, y: citadel.y, desc: '高墙环绕的石砌主堡，驻守城卫军与领主议事厅。' });
+      districts.push({ name: '领主城堡', x: citadel.x, y: citadel.y, desc: '高墙与箭塔环绕的石砌主堡，驻守城卫骑士团与领主议事厅。' });
     }
     const innerB = buildings.filter((b) => b.zone === 'inner' && Math.hypot(b.x - plaza.x, b.y - plaza.y) > R * 0.32);
     const names = rng.shuffle(DISTRICT_NAMES);
@@ -567,7 +567,7 @@
       districts.push({ name: '海港码头区', x: dock.x, y: dock.y, desc: '栈桥伸入港湾，商船卸货、水手酒馆与渔市喧闹非凡。' });
     } else if (waterType === 'river' && bridges.length) {
       const b = bridges[0].pts[Math.floor(bridges[0].pts.length / 2)];
-      districts.push({ name: '石桥河埠', x: b.x, y: b.y, desc: '石拱桥横跨河道，河埠泊着内陆货船，桥头收取过路税。' });
+      districts.push({ name: '石桥河港', x: b.x, y: b.y, desc: '石拱桥横跨河道，河港停泊着内陆货船，桥头士兵征收通行税。' });
     }
     districts.forEach((d, i) => {
       d.id = i + 1;

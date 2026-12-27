@@ -31,9 +31,6 @@
       { name: '地牢', path: '../generators/dungeon/index.html' },
       { name: '洞穴', path: '../generators/cave/index.html', set: { biomeSelect: 'cave' } },
       { name: '林间', path: '../generators/cave/index.html', set: { biomeSelect: 'glade' } },
-      { name: '住所 · 民居', path: '../generators/dwelling/index.html', set: { planType: 'cottage' } },
-      { name: '住所 · 庄园', path: '../generators/dwelling/index.html', set: { planType: 'manor' } },
-      { name: '住所 · 酒馆', path: '../generators/dwelling/index.html', set: { planType: 'tavern' } },
       { name: '城市 · 河谷', path: '../generators/city/index.html', set: { waterType: 'river' } },
       { name: '城市 · 海港', path: '../generators/city/index.html', set: { waterType: 'coast' } },
       { name: '城市 · 内陆', path: '../generators/city/index.html', set: { waterType: 'inland' } },
@@ -93,7 +90,6 @@
           const win = f.contentWindow;
           win.addEventListener('error', (e) => errors.push(e.message));
           if (win.document.fonts) {
-            await win.document.fonts.load('700 16px "Noto Serif SC"').catch(() => {});
             await win.document.fonts.ready;
           }
           await wait(250);

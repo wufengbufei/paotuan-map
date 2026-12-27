@@ -10,7 +10,6 @@
     { id: 'world', label: '世界地图', path: '../../index.html' },
     { id: 'dungeon', label: '地牢', path: '../dungeon/index.html' },
     { id: 'cave', label: '洞穴与林间', path: '../cave/index.html' },
-    { id: 'dwelling', label: '住所', path: '../dwelling/index.html' },
     { id: 'city', label: '城市', path: '../city/index.html' },
     { id: 'village', label: '村庄', path: '../village/index.html' },
     { id: 'coast', label: '海岸', path: '../coast/index.html' },
@@ -325,10 +324,6 @@
 
     // Initial generation after initWorkbench returns so caller's `ui` binding is ready
     queueMicrotask(() => triggerRender(!hasSeedFromUrl));
-    // Labels are drawn on canvas with a web font; redraw once it has loaded so text never uses the fallback face.
-    if (document.fonts && document.fonts.ready) {
-      document.fonts.load('700 16px "Noto Serif SC"').then(() => triggerRender(false), () => {});
-    }
 
     return {
       triggerRender,

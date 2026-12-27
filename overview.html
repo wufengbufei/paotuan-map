@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>总览 · 中文TRPG地图生成器</title>
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="./assets/style.css?v=6" />
+  <link rel="stylesheet" href="./assets/style.css?v=7" />
 </head>
 <body>
   <header class="topbar">
@@ -17,7 +17,6 @@
       <a class="nav-tab" href="./index.html">世界地图</a>
       <a class="nav-tab" href="./generators/dungeon/index.html">地牢</a>
       <a class="nav-tab" href="./generators/cave/index.html">洞穴与林间</a>
-      <a class="nav-tab" href="./generators/dwelling/index.html">住所</a>
       <a class="nav-tab" href="./generators/city/index.html">城市</a>
       <a class="nav-tab" href="./generators/village/index.html">村庄</a>
       <a class="nav-tab" href="./generators/coast/index.html">海岸</a>
@@ -33,10 +32,10 @@
 
   <main>
     <section class="landing-hero">
-      <div class="hero-eyebrow">纯本地浏览器生成 · 现代精绘彩图与 VTT 战棋质感</div>
-      <h1>一键生成可直接开团的中文跑团地图</h1>
+      <div class="hero-eyebrow">纯本地浏览器生成 · 西幻剑与魔法彩绘与 VTT 战棋质感</div>
+      <h1>一键生成可直接开团的西幻跑团地图</h1>
       <p>
-        面向跑团主持人（DM / KP）打造的七合一定制制图工作台。覆盖宏观架空世界地图与微观战棋场景，
+        面向跑团主持人（DM / GM）打造的六合一西幻制图工作台。覆盖宏观奇幻世界舆图与微观战棋场景，
         内置程序化地形、光影晕渲、智能防重叠标注、5 尺战棋网格切换与高清 PNG / SVG / 地点清单导出。
       </p>
       <div class="feature-pills">
@@ -55,18 +54,18 @@
         </div>
         <div class="card-body">
           <h2 class="card-title">世界地图生成器</h2>
-          <p class="card-desc">全彩 / 羊皮纸 / 绘地图 / 水墨 / 黑白 5 种画风。包含亚像素生物群系、山脉晕渲、省界、奇观地标、国徽、航向线、跑团测距、3D 视图与 4K 导出。</p>
+          <p class="card-desc">全彩 / 羊皮纸 / 手绘彩图 / 炭墨版画 / 黑白 5 种西幻舆图画风。包含亚像素生物群系、山脉晕渲、省界、奇观地标、纹章盾徽、航海航向线、跑团测距、3D 视图与 4K 导出。</p>
           <span class="card-cta">进入世界地图 →</span>
         </div>
       </a>
       <a class="suite-card" href="./generators/dungeon/index.html">
         <div class="card-preview">
           <canvas id="prevDungeon" width="440" height="240"></canvas>
-          <span class="card-tag">战棋地城</span>
+          <span class="card-tag">战棋地下城</span>
         </div>
         <div class="card-body">
           <h2 class="card-title">地牢生成器</h2>
-          <p class="card-desc">古墓石窟、幽暗地底与炽热熔岩三种主题。包含石板肌理、厚壁投影、火盆暖光、柱厅、陷阱宝箱与无重叠编号。</p>
+          <p class="card-desc">亡者墓穴、幽暗地域与熔岩地窟三种氛围。包含石板肌理、厚壁投影、火盆暖光、柱厅、机关宝箱与无重叠编号。</p>
           <span class="card-cta">进入地牢工作台 →</span>
         </div>
       </a>
@@ -74,24 +73,12 @@
       <a class="suite-card" href="./generators/cave/index.html">
         <div class="card-preview">
           <canvas id="prevCave" width="440" height="240"></canvas>
-          <span class="card-tag">自然遭遇</span>
+          <span class="card-tag">荒野遭遇</span>
         </div>
         <div class="card-body">
           <h2 class="card-title">洞穴 / 林间生成器</h2>
-          <p class="card-desc">平滑有机岩壁与统一俯视树冠视角。洞穴自带地下暗河与发光晶簇；林间呈现阳光草地、林荫小径与乱石营地。</p>
+          <p class="card-desc">平滑有机岩壁与统一俯视树冠视角。洞穴自带地下暗河与发光晶簇；林间呈现阳光草地、林荫小径与德鲁伊营地。</p>
           <span class="card-cta">进入洞穴/林间工作台 →</span>
-        </div>
-      </a>
-
-      <a class="suite-card" href="./generators/dwelling/index.html">
-        <div class="card-preview">
-          <canvas id="prevDwelling" width="440" height="240"></canvas>
-          <span class="card-tag">室内建筑</span>
-        </div>
-        <div class="card-body">
-          <h2 class="card-title">住所生成器</h2>
-          <p class="card-desc">标准 1 格 = 5 尺比例，门厅直连外门与石板小路。客厅壁炉、厨房灶台、书房与卧室按建筑功能合理摆设。</p>
-          <span class="card-cta">进入住所工作台 →</span>
         </div>
       </a>
 
@@ -138,7 +125,7 @@
     <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener">粤ICP备2026120676号</a>
   </footer>
 
-  <script src="./assets/vtt-engine.js?v=3"></script>
+  <script src="./assets/vtt-engine.js?v=5"></script>
   <script>
     // Render crisp live painterly previews on the landing cards using VTTEngine
     (function () {
@@ -260,43 +247,6 @@
         E.drawBoulder(ctx, rng, 168, 108, 14);
         E.drawTorchLight(ctx, 202, 128, 65, '255, 188, 92', 0.4);
         E.drawVignette(ctx, 440, 240, 0.35);
-      })();
-
-      // 3. Dwelling preview
-      (function () {
-        const c = document.getElementById('prevDwelling');
-        const ctx = c.getContext('2d');
-        const rng = E.createRng('preview-dwelling');
-        ctx.fillStyle = E.createGrassPattern(ctx, rng, [78, 114, 62]);
-        ctx.fillRect(0, 0, 440, 240);
-        // Stone path
-        ctx.fillStyle = '#8b8a84';
-        ctx.fillRect(198, 186, 44, 54);
-        // House shadow & floor
-        ctx.fillStyle = 'rgba(0,0,0,0.35)';
-        ctx.fillRect(88, 42, 272, 152);
-        ctx.fillStyle = E.createWoodFloorPattern(ctx, rng, [146, 108, 72]);
-        ctx.fillRect(82, 36, 272, 152);
-        // Rug
-        ctx.fillStyle = '#7e2d2b';
-        ctx.fillRect(184, 72, 86, 56);
-        ctx.strokeStyle = '#d9b56c';
-        ctx.lineWidth = 2;
-        ctx.strokeRect(188, 76, 78, 48);
-        // Walls
-        ctx.strokeStyle = '#332820';
-        ctx.lineWidth = 7;
-        ctx.strokeRect(82, 36, 272, 152);
-        ctx.beginPath();
-        ctx.moveTo(164, 36);
-        ctx.lineTo(164, 188);
-        ctx.moveTo(286, 36);
-        ctx.lineTo(286, 188);
-        ctx.stroke();
-        E.drawPainterlyTree(ctx, rng, 34, 64, 28, 'oak');
-        E.drawPainterlyTree(ctx, rng, 404, 178, 30, 'oak');
-        E.drawTorchLight(ctx, 227, 100, 90, '255, 195, 110', 0.32);
-        E.drawVignette(ctx, 440, 240, 0.32);
       })();
 
       // 4. City preview

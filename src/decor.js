@@ -8,7 +8,7 @@ const NS = root.FMAP = root.FMAP || {};
 const C = NS.core, SY = NS.style, R = NS.render;
 const {clamp} = C;
 
-const ZH_FONT='"Noto Serif SC","Songti SC","SimSun",serif';
+const ZH_FONT='"Source Han Serif SC","Noto Serif CJK SC","Songti SC","STSong","SimSun",Georgia,serif';
 
 const WORLD_KM=C.TYPE_KM;
 
@@ -280,7 +280,7 @@ function layoutLabels(ctx,cw,ch,G,P,ST){
     const x=L.x*sx, y=L.y*sy;
     const size=baseFont*(L.scale||1);
     const isWater=(L.kind==='ocean'||L.kind==='bay'||L.kind==='lake'||L.kind==='river');
-    const font=(L.italic?'italic ':'')+'600 '+size.toFixed(1)+'px '+ZH_FONT;
+    const font=(L.italic?'italic ':'')+'700 '+size.toFixed(1)+'px '+ZH_FONT;
     ctx.font=font;
     const tw=ctx.measureText(L.text).width;
     const spread=L.spread?size*0.35:0;
@@ -321,10 +321,13 @@ function layoutLabels(ctx,cw,ch,G,P,ST){
 }
 
 function drawLabels(ctx,cw,ch,G,P,ST){
-  if(!P.features.labels) return;
+  if(!P.features.labels){ if(!ctx.isSVG) G._visibleLabels=[]; return; }
   const placed=layoutLabels(ctx,cw,ch,G,P,ST);
   const TS=ST.textStyle;
   const sx=cw/G.gw, sy=ch/G.gh;
+  if(!ctx.isSVG){
+    G._visibleLabels=placed.map(p=>({L:p.L, gx:p.x/sx, gy:p.y/sy}));
+  }
   ctx.textAlign='center'; ctx.textBaseline='middle';
   for(const p of placed){
     ctx.font=p.font;
@@ -449,7 +452,7 @@ function drawCompass(ctx,cw,ch,G,P,ST){
   }
   ctx.beginPath(); ctx.arc(0,0,r*0.075,0,Math.PI*2);
   ctx.fillStyle=SY.rgba(R.hexToRgb(ink),0.8); ctx.fill();
-  ctx.font=`600 ${11*unit}px ${ZH_FONT}`;
+  ctx.font=`700 ${11*unit}px ${ZH_FONT}`;
   ctx.textAlign='center'; ctx.textBaseline='middle';
   ctx.fillStyle=SY.rgba(R.hexToRgb(ink),0.9);
   ctx.fillText('北',0,-r*1.02-7*unit);
@@ -481,7 +484,7 @@ function drawScaleBar(ctx,cw,ch,G,P,ST){
     ctx.fillRect(x+w*k/seg,y-4*unit,w/seg,8*unit);
     ctx.strokeRect(x+w*k/seg,y-4*unit,w/seg,8*unit);
   }
-  ctx.font=`600 ${8.5*unit}px ${ZH_FONT}`;
+  ctx.font=`700 ${8.5*unit}px ${ZH_FONT}`;
   ctx.fillStyle=SY.rgba(R.hexToRgb(ink),0.9);
   ctx.textAlign='center'; ctx.textBaseline='top';
   ctx.fillText('0',x,y+7*unit);

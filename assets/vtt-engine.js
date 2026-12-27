@@ -1,9 +1,11 @@
 /**
  * VTTEngine — Modern Painted / VTT Battlemap & Cartography Rendering Engine
- * Zero-dependency client-side HTML5 Canvas toolkit for the 6-in-1 Chinese TTRPG Map Suite.
+ * Zero-dependency client-side HTML5 Canvas toolkit for the 5-in-1 Chinese TTRPG Map Suite.
  */
 (function (global) {
   'use strict';
+
+  const MAP_FONT = '"Source Han Serif SC", "Noto Serif CJK SC", "Songti SC", "STSong", "SimSun", Georgia, serif';
 
   /* ---------------- 1. Deterministic PRNG & Seed Utilities ---------------- */
   function hashSeed(seed) {
@@ -42,8 +44,8 @@
 
   function randomSeedString() {
     const words = [
-      '晨曦', '暮影', '霜刃', '龙脊', '翠林', '星港', '幽谷', '赤岩',
-      '秘境', '风帆', '古堡', '迷雾', '松涛', '银溪', '深渊', '琥珀'
+      '晨曦', '霜狼', '龙脊', '狮心', '圣盾', '秘银', '鸦堡', '星塔',
+      '翡翠', '凛冬', '赤焰', '白橡', '铁砧', '暗月', '风暴', '金穗'
     ];
     const w = words[Math.floor(Math.random() * words.length)];
     const n = Math.floor(1000 + Math.random() * 9000);
@@ -830,7 +832,7 @@
       const fontSize = options.fontSize || 13;
       const fontWeight = options.bold !== false ? '700' : '500';
       ctx.save();
-      ctx.font = `${fontWeight} ${fontSize}px "Noto Serif SC", "PingFang SC", "Microsoft YaHei", serif`;
+      ctx.font = `${fontWeight} ${fontSize}px ${MAP_FONT}`;
       const metrics = ctx.measureText(text);
       const padX = options.padX ?? 9;
       const padY = options.padY ?? 4;
@@ -938,7 +940,7 @@
       ctx.stroke();
 
       ctx.fillStyle = options.color || '#fff3d6';
-      ctx.font = `700 ${Math.round(r * 0.98)}px "Noto Serif SC", sans-serif`;
+      ctx.font = `700 ${Math.round(r * 0.98)}px ${MAP_FONT}`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(String(num), rx, ry + 0.5);
@@ -1014,7 +1016,7 @@
 
     // North label
     ctx.fillStyle = '#f7e5bc';
-    ctx.font = '700 11px "Noto Serif SC", serif';
+    ctx.font = `700 11px ${MAP_FONT}`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText('北', 0, -radius - 13);
@@ -1055,14 +1057,14 @@
 
     // Label
     ctx.fillStyle = '#f5ebd4';
-    ctx.font = '700 11px "Noto Serif SC", sans-serif';
+    ctx.font = `700 11px ${MAP_FONT}`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'top';
     ctx.fillText(labelText, bx + boxW / 2, barY + 9);
 
     if (subLabel) {
       ctx.fillStyle = 'rgba(220, 210, 190, 0.78)';
-      ctx.font = '500 10px "Noto Serif SC", sans-serif';
+      ctx.font = `500 10px ${MAP_FONT}`;
       ctx.fillText(subLabel, bx + boxW / 2, barY + 23);
     }
 
@@ -1071,9 +1073,9 @@
 
   function drawTitleCartouche(ctx, x, y, title, subtitle = '', placer = null) {
     ctx.save();
-    ctx.font = '700 18px "Noto Serif SC", serif';
+    ctx.font = `700 18px ${MAP_FONT}`;
     const tw = ctx.measureText(title).width;
-    ctx.font = '500 11px "Noto Serif SC", sans-serif';
+    ctx.font = `500 11px ${MAP_FONT}`;
     const sw = subtitle ? ctx.measureText(subtitle).width : 0;
     const boxW = Math.max(tw, sw) + 32;
     const boxH = subtitle ? 50 : 34;
@@ -1093,14 +1095,14 @@
     ctx.fill();
 
     ctx.fillStyle = '#fbf0d8';
-    ctx.font = '700 17px "Noto Serif SC", serif';
+    ctx.font = `700 17px ${MAP_FONT}`;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'top';
     ctx.fillText(title, x + 16, y + (subtitle ? 8 : 8));
 
     if (subtitle) {
       ctx.fillStyle = 'rgba(224, 212, 188, 0.82)';
-      ctx.font = '500 11px "Noto Serif SC", sans-serif';
+      ctx.font = `500 11px ${MAP_FONT}`;
       ctx.fillText(subtitle, x + 16, y + 30);
     }
     ctx.restore();

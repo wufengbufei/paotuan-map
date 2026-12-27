@@ -17,7 +17,7 @@
 
   const THEMES = {
     crypt: {
-      name: '古墓石窟',
+      name: '亡者墓穴',
       rock: [23, 26, 34],
       stone: [88, 92, 102],
       mortar: '#262933',
@@ -30,7 +30,7 @@
       water: '#244f63'
     },
     underdark: {
-      name: '幽暗地底',
+      name: '幽暗地域',
       rock: [18, 20, 34],
       stone: [64, 70, 92],
       mortar: '#1c1f30',
@@ -43,7 +43,7 @@
       water: '#1e4a5e'
     },
     magma: {
-      name: '炽热熔岩',
+      name: '熔岩地窟',
       rock: [26, 20, 22],
       stone: [78, 68, 68],
       mortar: '#21191a',
@@ -58,18 +58,18 @@
   };
 
   const ROOM_TYPES = [
-    { key: 'guard', name: '守卫哨厅', desc: '石桌与火盆尚留余温，角落散落锈蚀兵刃。' },
+    { key: 'guard', name: '卫兵大厅', desc: '石桌与火盆尚留余温，角落散落着锈蚀的长剑与圆盾。' },
     { key: 'pillar', name: '石柱大厅', desc: '双排雕花石柱支撑穹顶，柱影后极易藏匿伏兵。' },
-    { key: 'shrine', name: '古旧祭坛', desc: '织锦长毯尽头立着裂纹祭台，空气中弥漫淡淡熏香。' },
-    { key: 'barracks', name: '营房旧址', desc: '歪斜木床与储物木箱并排陈列，地面有近期拖拽痕迹。' },
-    { key: 'pool', name: '地下蓄水池', desc: '中央积水清冽见底，石阶边缘长满湿滑苔藓。' },
-    { key: 'library', name: '残破书库', desc: '倾倒的书架与潮湿羊皮卷散落一地，或许藏有秘闻线索。' },
-    { key: 'vault', name: '密室藏库', desc: '厚重铁箱静置室内，锁孔周围可见精巧的防盗机关。' },
-    { key: 'chamber', name: '拱顶石室', desc: '空旷的石砌厅堂，回声明显，墙面刻有模糊古文字。' }
+    { key: 'shrine', name: '亵渎圣坛', desc: '织锦长毯尽头立着裂纹祭台，空气中弥漫着淡淡的硫磺与熏香。' },
+    { key: 'barracks', name: '营房旧址', desc: '歪斜木床与储物木箱并排陈列，地面留有近期拖拽痕迹。' },
+    { key: 'pool', name: '地底蓄水池', desc: '中央积水清冽见底，石阶边缘长满湿滑苔藓。' },
+    { key: 'library', name: '奥术典籍室', desc: '倾倒的书架与潮湿羊皮卷散落一地，或许藏有秘法线索。' },
+    { key: 'vault', name: '领主宝库', desc: '厚重铁箱静置室内，锁孔周围可见精巧的防盗机关。' },
+    { key: 'chamber', name: '哥特拱顶厅', desc: '空旷的石砌厅堂，回声明显，墙面镌刻着古老符文。' }
   ];
 
-  const DUNGEON_PREFIX = ['黑石', '霜狼', '灰烬', '幽影', '沉星', '古王', '铁誓', '迷雾'];
-  const DUNGEON_SUFFIX = ['地窟', '陵墓', '秘窖', '要塞遗址', '圣殿废墟', '地牢'];
+  const DUNGEON_PREFIX = ['黑石', '霜狼', '灰烬', '鸦羽', '秘银', '古王', '铁誓', '血月', '龙骨', '深渊', '狮心', '暗影'];
+  const DUNGEON_SUFFIX = ['地窖', '陵墓', '地下城', '古堡地牢', '圣殿遗迹', '秘库'];
 
   let lastData = null;
 
@@ -275,7 +275,7 @@
     // 4. Place traps (in corridors or non-entry rooms)
     const traps = [];
     const trapPool = rng.shuffle(corridorCells.filter((c) => !doorSet.has(`${c.x},${c.y}`)));
-    const trapNames = ['落石压板陷阱', '毒针暗箭机关', '塌陷地刺坑', '奥术警报符文'];
+    const trapNames = ['落石压板陷阱', '毒箭触发机关', '尖刺陷阱坑', '奥术警戒符文'];
     for (let i = 0; i < Math.min(trapCount, trapPool.length); i++) {
       const cell = trapPool[i];
       if (traps.some((t) => Math.hypot(t.x - cell.x, t.y - cell.y) < 4)) continue;

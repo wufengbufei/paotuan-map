@@ -200,7 +200,7 @@ function buildLabels3d(){
     cv.width=256; cv.height=64;
     const c2=cv.getContext('2d');
     const fs=(L.kind==='region'?34:L.kind==='city'?24:28)*scale;
-    c2.font='700 '+fs+'px "Noto Serif SC",serif';
+    c2.font='700 '+fs+'px "Source Han Serif SC","Noto Serif CJK SC","Songti SC","STSong","SimSun",Georgia,serif';
     c2.textAlign='center'; c2.textBaseline='middle';
     c2.strokeStyle='rgba(0,0,0,0.75)'; c2.lineWidth=5;
     c2.strokeText(L.text,128,32);

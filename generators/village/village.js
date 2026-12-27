@@ -13,15 +13,15 @@
   const H = 960;
   let renderScale = E.displayScale();
 
-  const VILLAGE_PREFIX = ['青溪', '麦穗', '白桦', '橡树', '风车', '晨露', '红枫', '绿坡', '老松', '银铃'];
-  const VILLAGE_SUFFIX = ['村', '庄', '屯', '乡', '镇'];
+  const VILLAGE_PREFIX = ['橡木', '麦穗', '白桦', '风车', '石桥', '绿丘', '灰石', '蜂蜜', '黑莓', '铁溪', '红橡', '牧羊'];
+  const VILLAGE_SUFFIX = ['村', '镇', '庄园', '谷', '溪村', '高地'];
 
   const LANDMARK_ROLES = [
-    { name: '村口酒馆', desc: '全村最热闹的聚会地，老板熟悉周边商路与传闻。', roof: { highlight: '#b8563c', shaded: '#7e3623', ridge: '#421a0f' } },
-    { name: '铁匠铺', desc: '炉火旺盛，可修理护甲武器并打造马蹄铁。', roof: { highlight: '#6a798c', shaded: '#475361', ridge: '#242b33' } },
-    { name: '村长宅院', desc: '带有木栅栏小院的宽敞木屋，保管村志与地契。', roof: { highlight: '#c48d49', shaded: '#8c602b', ridge: '#4a3114' } },
-    { name: '杂货粮仓', desc: '储备干粮、绳索、灯油与基础冒险补给。', roof: { highlight: '#a67b4f', shaded: '#705132', ridge: '#3b2917' } },
-    { name: '草药师小屋', desc: '窗台晒满干草药，出售基础治疗药膏与解毒剂。', roof: { highlight: '#5d8258', shaded: '#3d5939', ridge: '#1e2e1c' } }
+    { name: '旅人酒馆', desc: '全村最热闹的聚会地，吟游诗人与老板熟悉周边商路与传闻。', roof: { highlight: '#b8563c', shaded: '#7e3623', ridge: '#421a0f' } },
+    { name: '铁匠工坊', desc: '炉火旺盛，可修理甲胄兵器并打造精铁马蹄。', roof: { highlight: '#6a798c', shaded: '#475361', ridge: '#242b33' } },
+    { name: '镇长庄园', desc: '带有木栅栏庭院的宽敞庄园，保管地契、税册与地方信印。', roof: { highlight: '#c48d49', shaded: '#8c602b', ridge: '#4a3114' } },
+    { name: '商栈与粮仓', desc: '储备口粮、麻绳、提灯油与基础冒险补给。', roof: { highlight: '#a67b4f', shaded: '#705132', ridge: '#3b2917' } },
+    { name: '草药与炼金小屋', desc: '窗台悬挂干草药束，出售治疗药膏与基础解毒剂。', roof: { highlight: '#5d8258', shaded: '#3d5939', ridge: '#1e2e1c' } }
   ];
 
   const COTTAGE_ROOFS = [
@@ -334,7 +334,7 @@
       E.drawCompassRose(ctx, W - 48, 52, 24, placer);
       E.drawScaleBar(ctx, 18, H - 16, 144, '60 尺', '聚落比例尺', placer);
 
-      placer.placeBadge(ctx, '村口水井广场', hub.x, hub.y - 36, { fontSize: 12 });
+      placer.placeBadge(ctx, '中央水井广场', hub.x, hub.y - 36, { fontSize: 12 });
       houses
         .filter((h) => h.role)
         .sort((a, b) => a.id - b.id)

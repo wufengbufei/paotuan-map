@@ -132,35 +132,41 @@ function geoJSON(G,P){
   return {type:'FeatureCollection',features:feats};
 }
 
-/* 设定资料文本 */
+/* 世界设定集文本 */
 function codexText(G,P){
   const L=[];
-  L.push('《'+G.title+'》设定资料');
-  L.push('生成种子: '+P.seed+'　类型: '+P.worldType+'　样式: '+P.style);
+  L.push('《'+G.title+'》世界设定集');
+  L.push('生成种子: '+P.seed+'　类型: '+P.worldType+'　画风: '+P.style);
   L.push('');
   if(G.nations&&G.nations.list.length){
-    L.push('■ 国家（'+G.nations.list.length+'）');
+    L.push('■ 王国与邦国（'+G.nations.list.length+'）');
     G.nations.list.forEach(N=>{
       const cap=G.cities.find(c=>c.region===N.id&&c.type==='capital');
-      L.push('・'+N.name+'　首都: '+(cap?cap.name:'—')+'　领土: '+N.cells+' 格');
+      L.push('・'+N.name+'　王都: '+(cap?cap.name:'—')+'　领土: '+N.cells+' 格');
     });
     L.push('');
   }
   if(G.nations&&G.nations.wilds&&G.nations.wilds.length){
-    L.push('■ 无主之地');
+    L.push('■ 无主荒野');
     G.nations.wilds.forEach(W=>L.push('・'+W.name));
     L.push('');
   }
   if(G.cities.length){
-    L.push('■ 城市（'+G.cities.length+'）');
+    L.push('■ 城镇与要塞（'+G.cities.length+'）');
     G.cities.forEach(c=>{
-      L.push('・'+c.name+'（'+({capital:'首都',city:'城市',town:'城镇',port:'港口'}[c.type]||'城镇')+'）');
+      L.push('・'+c.name+'（'+({capital:'王都',city:'要塞大城',town:'自治城镇',port:'自由港'}[c.type]||'城镇')+'）');
     });
     L.push('');
   }
+  if(G.pois&&G.pois.length){
+    const pk={volcano:'活火山',ruin:'古代遗迹',tower:'奥术高塔',temple:'圣殿教堂',keep:'边防要塞',mine:'古老矿脉',lighthouse:'海岸灯塔',wreck:'沉船暗礁',lair:'魔物巢穴'};
+    L.push('■ 奇观地标（'+G.pois.length+'）');
+    G.pois.forEach(p=>L.push('・'+p.name+'（'+(pk[p.kind]||p.kind)+'）'));
+    L.push('');
+  }
   if(G.labels.length){
-    L.push('■ 地名');
-    G.labels.filter(l=>l.kind!=='city'&&l.kind!=='region').forEach(l=>{
+    L.push('■ 地理与地标');
+    G.labels.filter(l=>l.kind!=='city'&&l.kind!=='region'&&l.kind!=='poi').forEach(l=>{
       L.push('・'+l.text+'（'+l.kind+'）');
     });
   }

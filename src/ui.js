@@ -100,21 +100,21 @@ function toggles(list,getVal,setVal){
 
 /* ---------- 预设 ---------- */
 const PRESETS=[
-  {label:'中原大陆', p:{worldType:'continent',style:'antique',sea:0.42,rough:5,mtn:0.5,
+  {label:'中土大陆', p:{worldType:'continent',style:'antique',sea:0.42,rough:5,mtn:0.5,
     arid:-0.2,climate:0.44,riverDensity:0.5,nations:5,cityCount:16}},
-  {label:'列岛', p:{worldType:'island',style:'antique',sea:0.40,rough:5,mtn:0.55,
+  {label:'翡翠孤岛', p:{worldType:'island',style:'antique',sea:0.40,rough:5,mtn:0.55,
     arid:-0.15,climate:0.34,riverDensity:0.45,nations:2,cityCount:9}},
-  {label:'四方世界', p:{worldType:'world',style:'realistic',sea:0.40,rough:6,mtn:0.5,
+  {label:'诸国世界', p:{worldType:'world',style:'realistic',sea:0.40,rough:6,mtn:0.5,
     arid:-0.1,climate:0.5,riverDensity:0.4,nations:7,cityCount:22}},
-  {label:'千岛航道', p:{worldType:'archipelago',style:'antique',sea:0.44,rough:6,mtn:0.35,
+  {label:'千帆群岛', p:{worldType:'archipelago',style:'antique',sea:0.44,rough:6,mtn:0.35,
     arid:-0.25,climate:0.28,riverDensity:0.3,nations:4,cityCount:16}},
-  {label:'极北荒原', p:{worldType:'continent',style:'realistic',sea:0.40,rough:5,mtn:0.6,
+  {label:'凛冬北境', p:{worldType:'continent',style:'realistic',sea:0.40,rough:5,mtn:0.6,
     arid:-0.15,climate:0.74,riverDensity:0.5,nations:3,cityCount:10}},
-  {label:'大漠帝国', p:{worldType:'continent',style:'antique',sea:0.36,rough:4,mtn:0.45,
+  {label:'烈日沙海', p:{worldType:'continent',style:'antique',sea:0.36,rough:4,mtn:0.45,
     arid:0.28,climate:0.30,riverDensity:0.22,nations:4,cityCount:12}},
   {label:'龙脊半岛', p:{worldType:'peninsula',style:'antique',sea:0.42,rough:5,mtn:0.55,
     arid:-0.2,climate:0.42,riverDensity:0.55,nations:2,cityCount:10}},
-  {label:'测绘全图', p:{worldType:'continent',style:'blank',sea:0.40,rough:5,mtn:0.5,
+  {label:'皇家测绘图', p:{worldType:'continent',style:'blank',sea:0.40,rough:5,mtn:0.5,
     arid:-0.2,climate:0.42,riverDensity:0.45,nations:0,cityCount:8,
     features:{borders:false,symbols:false}}}
 ];
@@ -163,7 +163,7 @@ function doNewWorld(){
   clearUserWork(); commitAll();
   P.seed=Math.floor(Math.random()*99999999);
   rebuildPanel(); regenerate();
-  toast('已生成新的大地');
+  toast('已生成新世界');
 }
 function shuffleWorld(){
   if(hasUserWork()){
@@ -196,7 +196,7 @@ function doShuffle(){
   P.features.snowfield=P.climate>0.6&&Math.random()<0.5;
   P.features.borders=true;
   rebuildPanel(); regenerate();
-  toast('世界已重新掷骰');
+  toast('已随机重绘世界');
 }
 
 /* ---------- 面板主体 ---------- */
@@ -208,8 +208,8 @@ function buildPanel(){
     el('div',{class:'chips'},[
       ...PRESETS.map(pr=>
         el('button',{class:'chip',text:pr.label,type:'button',onclick:()=>applyPreset(pr)})),
-      el('button',{class:'chip shuffle',text:'⚄ 掷骰',type:'button',
-        title:'地形・气候・文明・样式一起重新掷骰',onclick:shuffleWorld})
+      el('button',{class:'chip shuffle',text:'⚄ 随机掷骰',type:'button',
+        title:'地形・气候・文明・画风一起随机重绘',onclick:shuffleWorld})
     ])
   ]));
 
@@ -229,7 +229,7 @@ function buildPanel(){
         onclick:()=>newWorld()})
     ]),
     el('div',{class:'hist',id:'seedHist'}),
-    el('button',{class:'btn primary stack',type:'button',text:'⟳  生成新的大地',
+    el('button',{class:'btn primary stack',type:'button',text:'⟳  生成新世界',
       onclick:()=>newWorld()})
   ]));
 
@@ -246,32 +246,32 @@ function buildPanel(){
     range('海面',0.20,0.60,0.01,()=>P.sea,v=>{P.sea=v;regenerate({snapshot:false});},v=>v.toFixed(2)),
     range('起伏细腻度',2,8,1,()=>P.rough,v=>{P.rough=v;regenerate({snapshot:false});},v=>String(v)),
     range('山峦险峻',0,0.9,0.05,()=>P.mtn,v=>{P.mtn=v;regenerate({snapshot:false});},v=>v.toFixed(2)),
-    range('棱线锐度',0,1,0.05,()=>P.ridgeSharp,v=>{P.ridgeSharp=v;regenerate({snapshot:false});},
+    range('山脊锐度',0,1,0.05,()=>P.ridgeSharp,v=>{P.ridgeSharp=v;regenerate({snapshot:false});},
       v=>v===0?'平滑':v.toFixed(2)),
     range('平原广度',0,1,0.05,()=>P.plain==null?0:P.plain,
       v=>{P.plain=v;regenerate({snapshot:false});},
       v=>v===0?'无':v<0.35?'较少':v<0.7?'较广':'大平原'),
-    range('地形斑纹',0,1,0.05,()=>P.mura==null?0:P.mura,
+    range('地貌差异',0,1,0.05,()=>P.mura==null?0:P.mura,
       v=>{P.mura=v;regenerate({snapshot:false});},
-      v=>v===0?'均匀':v<0.5?'较少':'地域差明显'),
+      v=>v===0?'均匀':v<0.5?'较少':'地貌差异大'),
     range('干燥度',-0.4,0.5,0.05,()=>P.arid,v=>{P.arid=v;regenerate({snapshot:false});},v=>v.toFixed(2)),
     range('气候带（中央纬度）',0,1,0.02,()=>P.climate,v=>{P.climate=v;regenerate({snapshot:false});},climateLabel),
-    range('雨云流向',0,355,5,
+    range('季风风向',0,355,5,
       ()=>P.windDeg==null?[0,180,90,270][P.wind||0]:P.windDeg,
       v=>{ P.windDeg=v; P.wind=[0,2,1,3][Math.round(v/90)%4]; regenerate({snapshot:false}); },
       windDirLabel),
-    range('河川密度',0,1,0.05,()=>P.riverDensity,v=>{P.riverDensity=v;regenerate({snapshot:false});},
+    range('河流密度',0,1,0.05,()=>P.riverDensity,v=>{P.riverDensity=v;regenerate({snapshot:false});},
       v=>v===0?'无':v.toFixed(2))
   ]));
 
   body.appendChild(section('map-nature','自然环境',true,[
     toggles([
-      {k:'mountains',label:'山岳'},{k:'deserts',label:'沙漠'},
-      {k:'forests',label:'森林'},{k:'rivers',label:'河川'},
+      {k:'mountains',label:'山脉'},{k:'deserts',label:'沙漠'},
+      {k:'forests',label:'森林'},{k:'rivers',label:'河流'},
       {k:'wetlands',label:'湿地'},{k:'snow',label:'雪山'},
       {k:'snowfield',label:'雪原'}
     ],k=>P.features[k],(k,v)=>{ P.features[k]=v; regenerate({snapshot:false}); }),
-    range('湖沼',0,1,0.05,()=>P.features.lakes===false?0:(P.lakeAmount==null?0.4:P.lakeAmount),
+    range('湖泊',0,1,0.05,()=>P.features.lakes===false?0:(P.lakeAmount==null?0.4:P.lakeAmount),
       v=>{ P.lakeAmount=v; P.features.lakes=v>0; regenerate({snapshot:false}); },
       v=>v===0?'无':v<0.3?'极少':v<0.55?'标准':v<0.85?'较多':'最多'),
     range('流冰',0,1.6,0.05,()=>P.features.seaice===false?0:(P.iceAmount==null?1:P.iceAmount),
@@ -286,19 +286,19 @@ function buildPanel(){
     range('城市数量',0,48,1,()=>P.cityCount,v=>{P.cityCount=v;regenerate({snapshot:false});},
       v=>v===0?'无':String(v)),
     el('div',{class:'row'},[
-      el('label',null,[el('span',{text:'地名文化'})]),
-      seg(NS.names.CULTURES,()=>P.nameCulture,v=>{P.nameCulture=v;regenerate({snapshot:false});},4)
+      el('label',null,[el('span',{text:'命名文化'})]),
+      seg(NS.names.CULTURES,()=>P.nameCulture,v=>{P.nameCulture=v;regenerate({snapshot:false});},2)
     ])
   ]));
 
   body.appendChild(section('map-realm','边境线',false,[
     el('div',{class:'algo',style:'margin-bottom:10px',text:'国境沿何种地形划分的权重。设为 0 则该地形不再分隔国家。'}),
-    range('山岳分隔',0,2,0.1,()=>geoGet('mountains'),v=>geoSet('mountains',v),fmtGeo),
-    range('河川分隔',0,2,0.1,()=>geoGet('rivers'),v=>geoSet('rivers',v),fmtGeo),
+    range('山脉分隔',0,2,0.1,()=>geoGet('mountains'),v=>geoSet('mountains',v),fmtGeo),
+    range('河流分隔',0,2,0.1,()=>geoGet('rivers'),v=>geoSet('rivers',v),fmtGeo),
     range('荒漠冻土分隔',0,2,0.1,()=>geoGet('deserts'),v=>geoSet('deserts',v),fmtGeo),
     range('无主地广度',0,2,0.1,()=>geoGet('frontier'),v=>geoSet('frontier',v),
       v=>v===0?'无':v<0.8?'狭窄':v<1.3?'标准':'广阔'),
-    range('跨海支配',0,2,0.1,()=>geoGet('sail'),v=>geoSet('sail',v),
+    range('跨海疆域',0,2,0.1,()=>geoGet('sail'),v=>geoSet('sail',v),
       v=>v===0?'不含岛屿':v<0.8?'仅近海':v<1.3?'标准':'至远洋'),
     el('div',{class:'hint',text:'无主地是不属于任何国家的边境。越广阔，国家力所不及的荒野越多。'})
   ]));
@@ -307,11 +307,11 @@ function buildPanel(){
     toggles([
       {k:'labels',label:'地名'},{k:'cities',label:'城市'},
       {k:'pois',label:'奇观地标'},{k:'borders',label:'国境'},
-      {k:'provinces',label:'省界'},{k:'symbols',label:'象形符号'},
-      {k:'roads',label:'街道'},{k:'searoutes',label:'航路'},
-      {k:'rhumb',label:'航向线'},{k:'emblems',label:'国徽'},
+      {k:'provinces',label:'省界'},{k:'symbols',label:'手绘山林'},
+      {k:'roads',label:'商道'},{k:'searoutes',label:'航路'},
+      {k:'rhumb',label:'航向线'},{k:'emblems',label:'纹章盾徽'},
       {k:'frame',label:'装饰框'},{k:'compass',label:'罗盘'},
-      {k:'scalebar',label:'比例尺'},{k:'title',label:'题签'},
+      {k:'scalebar',label:'比例尺'},{k:'title',label:'标题铭牌'},
       {k:'shade',label:'阴影'},{k:'grid',label:'经纬线'}
     ],k=>P.features[k],(k,v)=>{
       P.features[k]=v;
@@ -370,7 +370,7 @@ function buildPanel(){
       el('button',{class:'btn ghost',type:'button',text:'PNG 无框',onclick:()=>exportPlain()})
     ]),
     el('div',{class:'btnrow c2',style:'margin-top:8px'},[
-      el('button',{class:'btn ghost',type:'button',text:'设定资料 (.txt)',onclick:()=>exportCodex()}),
+      el('button',{class:'btn ghost',type:'button',text:'世界设定集 (.txt)',onclick:()=>exportCodex()}),
       el('button',{class:'btn ghost',type:'button',text:'保存(.json)',onclick:()=>saveProject()}),
       el('button',{class:'btn ghost',type:'button',text:'读取',onclick:()=>$('fileInput').click()})
     ])
@@ -392,7 +392,7 @@ function buildPanel(){
           updateModeExitBtns();
         },3),
     el('div',{id:'markIconRow',class:'stack',style:placeMode==='mark'?'':'display:none'},[
-      seg([{v:'tower',label:'塔'},{v:'temple',label:'神殿'},{v:'ruin',label:'遗迹'},{v:'keep',label:'城砦'}],
+      seg([{v:'tower',label:'高塔'},{v:'temple',label:'圣堂'},{v:'ruin',label:'遗迹'},{v:'keep',label:'堡垒'}],
           ()=>markIcon,v=>{markIcon=v;},4)
     ]),
     el('div',{class:'hint',text:'放置首都将在该处新增一个国家。放置内容会包含在项目保存中。'}),
@@ -418,7 +418,7 @@ function buildPanel(){
   body.appendChild(el('div',{class:'panel-reset'},[resetBtn]));
 
   body.appendChild(el('div',{class:'panel-foot'},[
-    el('div',{class:'pf-copy',text:'跑团世界地图生成器 · 设计灵感来自 ASOBOAD USOMAP'})
+    el('div',{class:'pf-copy',text:'中文TRPG地图生成器 · 西幻世界制图工作台'})
   ]));
 }
 function rebuildPanel(){
@@ -771,7 +771,7 @@ function drawMeasureOverlay(){
       totalKm+=Math.hypot(b[0]-a[0],b[1]-a[1])*kmPerCell;
     }
   }
-  octx.font=`700 ${Math.round(11*unit)}px "Noto Serif SC","Songti SC",sans-serif`;
+  octx.font=`700 ${Math.round(11*unit)}px "Source Han Serif SC","Noto Serif CJK SC","Songti SC","STSong","SimSun",Georgia,serif`;
   octx.textAlign='center'; octx.textBaseline='middle';
   for(let i=0;i<measurePts.length;i++){
     const x=measurePts[i][0]*sx, y=measurePts[i][1]*sy;
@@ -890,7 +890,7 @@ function exportHeightmap(){
   EX.heightmapBlob(G).toBlob(b=>EX.download('高度图-'+P.seed+'.png',b),'image/png');
 }
 function exportCodex(){
-  EX.download('设定资料-'+P.seed+'.txt',EX.codexText(G,P),'text/plain;charset=utf-8');
+  EX.download('世界设定集-'+P.seed+'.txt',EX.codexText(G,P),'text/plain;charset=utf-8');
 }
 
 /* ---------- 项目保存/读取 ---------- */
@@ -1030,10 +1030,10 @@ $('btnHelp').onclick=()=>{
   $('helpBody').innerHTML=
     '<p><b>工作原理</b>：本工具以种子驱动的程序化生成为核心——由板块构造生成大陆骨架，'+
     '经水力侵蚀雕刻河谷，按纬度与风带模拟气候，用 Whittaker 分类划分生物群系，'+
-    '再以 D8 流向累积提取河网、以成本距离生长国家、以 A* 寻路铺设街道与航路。</p>'+
-    '<p><b>操作</b>：左侧面板调整参数即时重生成；「手绘编辑」可直接改造地形；'+
-    '「高级设置」中可放置首都/城市/地标。撤销/重做支持全部编辑。</p>'+
-    '<p><b>导出</b>：支持 PNG / SVG（分层）/ GeoJSON / 高度图 / 设定资料文本。</p>';
+    '再以 D8 流向累积提取河网、以成本距离生长国家、以 A* 寻路铺设商道与航路。</p>'+
+    '<p><b>操作</b>：右侧面板调整参数即时重生成；「手绘编辑」可直接改造地形；'+
+    '「高级设置」中可放置王都/城市/地标。撤销/重做支持全部编辑。</p>'+
+    '<p><b>导出</b>：支持 PNG / SVG（分层）/ GeoJSON / 高度图 / 世界设定集文本。</p>';
   $('helpModal').classList.add('show');
 };
 $('helpClose').onclick=()=>$('helpModal').classList.remove('show');
@@ -1044,24 +1044,49 @@ function loreKey(key){ return 'fmap-lore-'+key; }
 function loadLoreEdit(key){ try{ const s=localStorage.getItem(loreKey(key)); return s?JSON.parse(s):null; }catch(e){ return null; } }
 function saveLoreEdit(key,obj){ try{ localStorage.setItem(loreKey(key),JSON.stringify(obj)); }catch(e){} }
 
-/* 收集当前地图所有国家的「编辑后名字」覆盖映射：stableId -> name */
+/* 收集当前地图所有实体的「编辑后名字」覆盖映射：entityId -> name */
 function collectNameOverrides(){
   const over={};
-  if(!G||!G.nations||!G.nations.list) return over;
-  G.nations.list.forEach(N=>{
-    const sid=N.stableId||('n'+N.id);
-    const key='nation-'+P.seed+'-'+sid;
-    const s=loadLoreEdit(key);
-    if(s&&s.name) over[sid]=s.name;
-  });
+  if(!G) return over;
+  if(G.nations&&G.nations.list){
+    G.nations.list.forEach(N=>{
+      const sid=N.stableId||('n'+N.id);
+      const s=loadLoreEdit('nation-'+P.seed+'-'+sid);
+      if(s&&s.name) over[sid]=s.name;
+    });
+  }
+  if(G.cities){
+    G.cities.forEach(c=>{
+      const cid=c.id||c.i;
+      const s=loadLoreEdit('city-'+P.seed+'-'+cid);
+      if(s&&s.name) over[cid]=s.name;
+    });
+  }
+  if(G.pois){
+    G.pois.forEach(p=>{
+      const pid=p.id||p.i;
+      const s=loadLoreEdit('poi-'+P.seed+'-'+pid);
+      if(s&&s.name) over[pid]=s.name;
+    });
+  }
+  if(G.labels){
+    G.labels.forEach(l=>{
+      if(!l.entityId) return;
+      if(l.kind==='ocean'||l.kind==='bay'||l.kind==='lake'||l.kind==='river'){
+        const s=loadLoreEdit('sea-'+P.seed+'-'+l.entityId);
+        if(s&&s.name) over[l.entityId]=s.name;
+      }
+    });
+  }
   return over;
 }
 
 /* 把编辑后的名字应用到地图标签 */
+const EDITABLE_LABEL_KINDS={region:1,city:1,poi:1,ocean:1,bay:1,lake:1,river:1};
 function applyNameOverrides(over){
   if(!G||!G.labels) return;
   for(const it of G.labels){
-    if(it.kind==='region'&&it.entityId&&over[it.entityId]&&it.text!==over[it.entityId]){
+    if(EDITABLE_LABEL_KINDS[it.kind]&&it.entityId&&over[it.entityId]&&it.text!==over[it.entityId]){
       it.text=over[it.entityId];
     }
   }
@@ -1079,11 +1104,11 @@ function showLore(oid){
   const key='nation-'+P.seed+'-'+(N.stableId||('n'+N.id));
   const saved=loadLoreEdit(key)||{};
   const fields=[
-    {label:'国名', key:'name', value:saved.name!==undefined?saved.name:lore.name, editable:true},
-    {label:'首都', key:'capitalName', value:saved.capitalName!==undefined?saved.capitalName:lore.capitalName, editable:true},
-    {label:'区域', key:'area', value:lore.area, editable:false},
+    {label:'邦国名', key:'name', value:saved.name!==undefined?saved.name:lore.name, editable:true},
+    {label:'王都', key:'capitalName', value:saved.capitalName!==undefined?saved.capitalName:lore.capitalName, editable:true},
+    {label:'疆域', key:'area', value:lore.area, editable:false},
     {label:'统治者', key:'ruler', value:saved.ruler!==undefined?saved.ruler:lore.ruler, editable:true},
-    {label:'昵称', key:'nickname', value:saved.nickname!==undefined?saved.nickname:lore.nickname, editable:true},
+    {label:'尊号', key:'nickname', value:saved.nickname!==undefined?saved.nickname:lore.nickname, editable:true},
     {label:'纹章', key:'emblem', value:saved.emblem!==undefined?saved.emblem:lore.emblem, editable:true},
     {label:'概况', key:'overview', value:saved.overview!==undefined?saved.overview:(lore.overview+' '+lore.capitalDesc+' '+lore.cityDesc), editable:true, multiline:true},
   ];
@@ -1121,7 +1146,7 @@ function showPoiLore(poi){
   const lore=NS.lore.buildPoiLore(G,poi,P,over);
   const key='poi-'+P.seed+'-'+(poi.id||poi.i);
   const saved=loadLoreEdit(key)||{};
-  const icons={volcano:'🌋',ruin:'🏛️',tower:'🗼',temple:'⛩️',keep:'🏯',mine:'⛏️',lighthouse:'🚨',wreck:'⛵',lair:'🐉'};
+  const icons={volcano:'🌋',ruin:'🏛️',tower:'🗼',temple:'⛪',keep:'🏰',mine:'⛏️',lighthouse:'🚨',wreck:'⛵',lair:'🐉'};
   const fields=[
     {label:'名称', key:'name', value:saved.name!==undefined?saved.name:lore.name, editable:true},
     {label:'类型', key:'kindLabel', value:lore.kindLabel, editable:false},
@@ -1137,7 +1162,7 @@ function showSeaLore(gi){
   const over=collectNameOverrides();
   const lore=NS.lore.buildSeaLore(G,gi,P,over);
   if(!lore) return;
-  const key='sea-'+P.seed+'-'+lore.cx+'-'+lore.cy;
+  const key=lore.entityId?('sea-'+P.seed+'-'+lore.entityId):('sea-'+P.seed+'-'+lore.cx+'-'+lore.cy);
   const saved=loadLoreEdit(key)||{};
   const fields=[
     {label:'名称', key:'name', value:saved.name!==undefined?saved.name:lore.name, editable:true},
@@ -1225,8 +1250,8 @@ $('loreSave').onclick=()=>{
   if(nameF&&h2) h2.textContent=nameF.value||'—';
   $('loreEdit').style.display='';
   $('loreSave').style.display='none';
-  // 若编辑的是国家名，重绘地图标签使其联动
-  if(loreCtx.key.startsWith('nation-')&&saveObj.name) redraw();
+  // 若编辑了名称，重绘地图标签使其联动
+  if(saveObj.name) redraw();
   toast('已保存');
 };
 
@@ -1257,6 +1282,7 @@ function loadLocal(){
       P=Object.assign(def,saved);
       P.features=Object.assign(PL.cloneParams(PL.DEFAULTS).features,saved.features||{});
       if(P.detail===420) P.detail=640;
+      if(P.nameCulture==='xianxia') P.nameCulture='fantasy';
     }
   }catch(e){}
 }
@@ -1266,6 +1292,7 @@ function loadShareLink(){
   if(cfg){
     try{
       P=Object.assign(PL.cloneParams(PL.DEFAULTS),JSON.parse(decodeURIComponent(atob(cfg))));
+      if(P.nameCulture==='xianxia') P.nameCulture='fantasy';
       return true;
     }catch(e){}
   }

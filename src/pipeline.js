@@ -188,11 +188,11 @@ function createPipeline(){
 
 /* ---------- 笔刷 ---------- */
 const BRUSH_MODES=[
-  {v:'sea',      label:'海・水源'},
+  {v:'sea',      label:'海洋与水域'},
   {v:'land',     label:'陆地'},
   {v:'raise',    label:'隆起'},
   {v:'lower',    label:'沉降'},
-  {v:'rock',     label:'山岳'},
+  {v:'rock',     label:'山脉'},
   {v:'snowpeak', label:'雪山'},
   {v:'forest',   label:'森林'},
   {v:'desert',   label:'沙漠'},

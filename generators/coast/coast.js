@@ -55,15 +55,15 @@
     return stops[stops.length - 1][1];
   }
 
-  const COAST_NAMES = ['雾涛海岸', '白鸥海湾', '风暴岬角', '琥珀湾', '幽礁群岛', '苍蓝海峡'];
+  const COAST_NAMES = ['剑湾海岸', '白鸥海湾', '风暴岬角', '琥珀海峡', '塞壬暗礁', '霜牙海湾', '沉船海岸', '黑帆群岛'];
 
   const POI_DEFS = [
-    { key: 'lighthouse', name: '古石灯塔', minH: 0.51, maxH: 0.62, desc: '矗立在岬角高处的白色石塔，雾夜仍透出微弱暖光。' },
-    { key: 'village', name: '渔村码头', minH: 0.50, maxH: 0.57, desc: '避风海滩旁的木屋聚落，可租用渔船或打听近海怪谈。' },
-    { key: 'shipwreck', name: '搁浅沉船', minH: 0.39, maxH: 0.46, desc: '倾斜在浅滩暗礁上的旧商船残骸，退潮时可涉水登船。' },
-    { key: 'reef', name: '锯齿暗礁', minH: 0.35, maxH: 0.44, desc: '白浪翻涌的危险礁石带，常有海怪或走私者藏匿其间。' },
-    { key: 'seacave', name: '潮汐海蚀洞', minH: 0.49, maxH: 0.56, desc: '峭壁底部被海水冲刷出的深邃岩洞，隐约传出回声。' },
-    { key: 'ruins', name: '崖顶古哨所', minH: 0.64, maxH: 0.85, desc: '俯瞰整片海域的残破石堡，视野极佳。' }
+    { key: 'lighthouse', name: '古石灯塔', minH: 0.51, maxH: 0.62, desc: '矗立在岬角高处的白色石砌灯塔，雾夜仍透出微弱魔火暖光。' },
+    { key: 'village', name: '渔村码头', minH: 0.50, maxH: 0.57, desc: '避风海滩旁的木屋聚落，可雇佣渔船或打听近海海盗传闻。' },
+    { key: 'shipwreck', name: '搁浅沉船', minH: 0.39, maxH: 0.46, desc: '倾斜在浅滩暗礁上的旧帝国商船残骸，退潮时可涉水登船。' },
+    { key: 'reef', name: '锯齿暗礁', minH: 0.35, maxH: 0.44, desc: '白浪翻涌的危险礁石带，常有海盗、海妖或走私者藏匿其间。' },
+    { key: 'seacave', name: '潮汐海蚀洞', minH: 0.49, maxH: 0.56, desc: '峭壁底部被海水冲刷出的深邃岩洞，隐约传出诡异回声。' },
+    { key: 'ruins', name: '崖顶古哨所', minH: 0.64, maxH: 0.85, desc: '俯瞰整片海域的残破石砌海防哨塔，视野极佳。' }
   ];
 
   let lastData = null;
