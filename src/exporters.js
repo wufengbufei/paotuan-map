@@ -16,7 +16,7 @@ function makeSVGCtx(w,h){
     isSVG:true, canvas:{width:w,height:h},
     fillStyle:'#000',strokeStyle:'#000',lineWidth:1,globalAlpha:1,
     lineJoin:'miter',lineCap:'butt',font:'10px serif',textAlign:'left',textBaseline:'alphabetic',
-    _path:'',_dash:[],_groupStack:[],
+    _path:'',_dash:[],_groupStack:[],_tStack:[],
     beginPath(){ this._path=''; },
     moveTo(x,y){ this._path+=`M${x.toFixed(2)} ${y.toFixed(2)}`; },
     lineTo(x,y){ this._path+=`L${x.toFixed(2)} ${y.toFixed(2)}`; },
@@ -62,7 +62,21 @@ function makeSVGCtx(w,h){
     measureText(t){ const m=(this.font||'').match(/(\d+(?:\.\d+)?)px/); const sz=m?+m[1]:10; return {width:t.length*sz*0.62}; },
     createRadialGradient(){ return {addColorStop(){}}; },
     createPattern(){ return null; },
-    save(){}, restore(){}, translate(){}, rotate(){},
+    save(){ this._tStack.push(0); },
+    restore(){
+      const cnt=this._tStack.pop()||0;
+      for(let i=0;i<cnt;i++) parts.push('</g>');
+    },
+    translate(x,y){
+      if(x===0&&y===0) return;
+      parts.push(`<g transform="translate(${x.toFixed(2)} ${y.toFixed(2)})">`);
+      if(this._tStack.length) this._tStack[this._tStack.length-1]++;
+    },
+    rotate(a){
+      if(!a) return;
+      parts.push(`<g transform="rotate(${(a*180/Math.PI).toFixed(2)})">`);
+      if(this._tStack.length) this._tStack[this._tStack.length-1]++;
+    },
     group(id){ parts.push(`<g id="${esc(id)}">`); },
     endGroup(){ parts.push('</g>'); }
   };

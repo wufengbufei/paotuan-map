@@ -8,7 +8,7 @@ const C = NS.core;
 const {clamp} = C;
 
 const DEFAULTS={
-  seed:1054, worldType:'continent', style:'antique', detail:420,
+  seed:1054, worldType:'continent', style:'antique', detail:640,
   labelScale:1,
   sea:0.40, rough:5, mtn:0.45, arid:-0.20, wind:0,
   plain:0,
@@ -30,7 +30,8 @@ const DEFAULTS={
     mountains:true, deserts:true, forests:true, lakes:true, rivers:true,
     wetlands:true, snow:true, snowfield:false, seaice:true,
     shade:true, grid:true, symbols:false,
-    cities:true, borders:true, labels:true, roads:true, searoutes:true,
+    cities:true, pois:true, borders:true, provinces:true, labels:true,
+    roads:true, searoutes:true, rhumb:true, emblems:true,
     frame:true, compass:true, scalebar:true, title:true
   }
 };
@@ -102,7 +103,7 @@ function keyHydro(P){
 function keyWorld(P){
   return ['W',P.seed,P.worldType,P.detail,P.nations,P.cityCount,P.nameCulture,
           JSON.stringify(P.geo),JSON.stringify(P.pins),P.features.cities,
-          P.features.borders,P.features.labels].join('|');
+          P.features.pois,P.features.provinces,P.features.borders,P.features.labels].join('|');
 }
 function overlayFingerprints(ov){
   if(!ov) return {terrain:'0',owner:'0'};
@@ -177,6 +178,7 @@ function createPipeline(){
       G.labels=cache.W.labels; G.title=cache.W.title;
       G.roads=cache.W.roads||[]; G.searoutes=cache.W.searoutes||[];
       G.bridges=cache.W.bridges||[]; G.marks=cache.W.marks||[];
+      G.pois=cache.W.pois||[];
       return G;
     },
     reclassify(G,P){ NS.biome.classifyAll(G,P.features); G.seaice=NS.seaice?NS.seaice.build(G,P).ice:null; },

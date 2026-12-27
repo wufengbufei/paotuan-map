@@ -164,8 +164,34 @@ function makeNamer(seed, culture){
     return (names[worldType]||names.continent)();
   }
 
+  const POI_TAIL={
+    volcano:['火山','焰峰','焦山','熔炉峰','炎岳'],
+    ruin:['废墟','古遗迹','断垣','旧都遗址','秘窟'],
+    tower:['法师塔','高塔','观星塔','秘塔','孤塔'],
+    temple:['神殿','圣坛','古庙','祭坛','圣祠'],
+    keep:['要塞','边堡','雄关','古砦','铁堡'],
+    mine:['矿脉','晶坑','古矿','秘银矿','赤铁坑'],
+    lighthouse:['灯塔','望海塔','烽火塔','引航灯'],
+    wreck:['沉船礁','骸骨礁','覆舟滩','暗礁'],
+    lair:['巢穴','魔窟','兽穴','龙栖洞','幽穴']
+  };
+  function poiName(kind){
+    const tails=POI_TAIL[kind]||POI_TAIL.ruin;
+    const rg=makeRng(Math.floor(rnd()*1e9));
+    const t=pickR(rg,tails);
+    let v;
+    for(let g=0;g<12;g++){
+      const w=rg();
+      if(w<0.45) v=pickR(rg,MOD1)+t;
+      else if(w<0.78) v=pickR(rg,NO)+'之'+t;
+      else v=stemR(rg)+t;
+      if(!used.has(v)){ used.add(v); return v; }
+    }
+    return v;
+  }
+
   return {
-    state, capitalFor, placeName, wild, title,
+    state, capitalFor, placeName, poiName, wild, title,
     town:()=>uniq('town'),   range:()=>uniq('range'),
     sea:()=>uniq('sea'),     seaSmall:()=>uniq('seaSmall'),
     lake:()=>uniq('lake'),   river:()=>uniq('river'),

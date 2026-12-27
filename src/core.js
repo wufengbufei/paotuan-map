@@ -34,31 +34,43 @@ function permTable(seed){
   for(let i=0;i<512;i++){ p[i]=perm[i&255]; pm12[i]=p[i]%12; }
   return {p,pm12};
 }
-const GRAD2=[[1,1],[-1,1],[1,-1],[-1,-1],[1,0],[-1,0],[0,1],[0,-1]];
+const G2X=new Int8Array([1,-1,1,-1,1,-1,0,0]);
+const G2Y=new Int8Array([1,1,-1,-1,0,0,1,-1]);
 function makeNoise2(seed){
   const {p}=permTable(seed);
   const F2=0.5*(Math.sqrt(3)-1), G2=(3-Math.sqrt(3))/6;
   return function(xin,yin){
     let n0=0,n1=0,n2=0;
-    const sk=(xin+yin)*F2, i=Math.floor(xin+sk), j=Math.floor(yin+sk), t=(i+j)*G2;
+    const sk=(xin+yin)*F2;
+    const sx=xin+sk, sy=yin+sk;
+    const i=(sx|0)-(sx<(sx|0)?1:0);
+    const j=(sy|0)-(sy<(sy|0)?1:0);
+    const t=(i+j)*G2;
     const x0=xin-(i-t), y0=yin-(j-t);
-    let i1,j1; if(x0>y0){i1=1;j1=0;}else{i1=0;j1=1;}
+    const i1=x0>y0?1:0, j1=x0>y0?0:1;
     const x1=x0-i1+G2, y1=y0-j1+G2, x2=x0-1+2*G2, y2=y0-1+2*G2;
     const ii=i&255, jj=j&255;
-    const g0=GRAD2[p[ii+p[jj]]&7], g1=GRAD2[p[ii+i1+p[jj+j1]]&7], g2=GRAD2[p[ii+1+p[jj+1]]&7];
-    let t0=0.5-x0*x0-y0*y0; if(t0>=0){t0*=t0;n0=t0*t0*(g0[0]*x0+g0[1]*y0);}
-    let t1=0.5-x1*x1-y1*y1; if(t1>=0){t1*=t1;n1=t1*t1*(g1[0]*x1+g1[1]*y1);}
-    let t2=0.5-x2*x2-y2*y2; if(t2>=0){t2*=t2;n2=t2*t2*(g2[0]*x2+g2[1]*y2);}
+    let t0=0.5-x0*x0-y0*y0;
+    if(t0>=0){ const g0=p[ii+p[jj]]&7; t0*=t0; n0=t0*t0*(G2X[g0]*x0+G2Y[g0]*y0); }
+    let t1=0.5-x1*x1-y1*y1;
+    if(t1>=0){ const g1=p[ii+i1+p[jj+j1]]&7; t1*=t1; n1=t1*t1*(G2X[g1]*x1+G2Y[g1]*y1); }
+    let t2=0.5-x2*x2-y2*y2;
+    if(t2>=0){ const g2=p[ii+1+p[jj+1]]&7; t2*=t2; n2=t2*t2*(G2X[g2]*x2+G2Y[g2]*y2); }
     return 70*(n0+n1+n2);
   };
 }
-const GRAD3=[[1,1,0],[-1,1,0],[1,-1,0],[-1,-1,0],[1,0,1],[-1,0,1],[1,0,-1],[-1,0,-1],[0,1,1],[0,-1,1],[0,1,-1],[0,-1,-1]];
+const G3X=new Int8Array([1,-1,1,-1,1,-1,1,-1,0,0,0,0]);
+const G3Y=new Int8Array([1,1,-1,-1,0,0,0,0,1,-1,1,-1]);
+const G3Z=new Int8Array([0,0,0,0,1,1,-1,-1,1,1,-1,-1]);
 function makeNoise3(seed){
   const {p,pm12}=permTable(seed^0x5bf03635);
   const F3=1/3, G3=1/6;
   return function(x,y,z){
     const s=(x+y+z)*F3;
-    const i=Math.floor(x+s), j=Math.floor(y+s), k=Math.floor(z+s);
+    const sx=x+s, sy=y+s, sz=z+s;
+    const i=(sx|0)-(sx<(sx|0)?1:0);
+    const j=(sy|0)-(sy<(sy|0)?1:0);
+    const k=(sz|0)-(sz<(sz|0)?1:0);
     const t=(i+j+k)*G3;
     const x0=x-(i-t), y0=y-(j-t), z0=z-(k-t);
     let i1,j1,k1,i2,j2,k2;
@@ -76,10 +88,10 @@ function makeNoise3(seed){
     const x3=x0-1+3*G3,  y3=y0-1+3*G3,  z3=z0-1+3*G3;
     const ii=i&255, jj=j&255, kk=k&255;
     let n=0,tt,g;
-    tt=0.6-x0*x0-y0*y0-z0*z0; if(tt>0){tt*=tt;g=GRAD3[pm12[ii+p[jj+p[kk]]]];n+=tt*tt*(g[0]*x0+g[1]*y0+g[2]*z0);}
-    tt=0.6-x1*x1-y1*y1-z1*z1; if(tt>0){tt*=tt;g=GRAD3[pm12[ii+i1+p[jj+j1+p[kk+k1]]]];n+=tt*tt*(g[0]*x1+g[1]*y1+g[2]*z1);}
-    tt=0.6-x2*x2-y2*y2-z2*z2; if(tt>0){tt*=tt;g=GRAD3[pm12[ii+i2+p[jj+j2+p[kk+k2]]]];n+=tt*tt*(g[0]*x2+g[1]*y2+g[2]*z2);}
-    tt=0.6-x3*x3-y3*y3-z3*z3; if(tt>0){tt*=tt;g=GRAD3[pm12[ii+1+p[jj+1+p[kk+1]]]];n+=tt*tt*(g[0]*x3+g[1]*y3+g[2]*z3);}
+    tt=0.6-x0*x0-y0*y0-z0*z0; if(tt>0){tt*=tt;g=pm12[ii+p[jj+p[kk]]];n+=tt*tt*(G3X[g]*x0+G3Y[g]*y0+G3Z[g]*z0);}
+    tt=0.6-x1*x1-y1*y1-z1*z1; if(tt>0){tt*=tt;g=pm12[ii+i1+p[jj+j1+p[kk+k1]]];n+=tt*tt*(G3X[g]*x1+G3Y[g]*y1+G3Z[g]*z1);}
+    tt=0.6-x2*x2-y2*y2-z2*z2; if(tt>0){tt*=tt;g=pm12[ii+i2+p[jj+j2+p[kk+k2]]];n+=tt*tt*(G3X[g]*x2+G3Y[g]*y2+G3Z[g]*z2);}
+    tt=0.6-x3*x3-y3*y3-z3*z3; if(tt>0){tt*=tt;g=pm12[ii+1+p[jj+1+p[kk+1]]];n+=tt*tt*(G3X[g]*x3+G3Y[g]*y3+G3Z[g]*z3);}
     return 32*n;
   };
 }
@@ -87,23 +99,53 @@ function makeNoise3(seed){
 /* ---------- 噪声场 ----------
    u,v 为以网格宽为 1 的归一坐标。wrap=true 时东西无缝（圆柱映射 3D 噪声） */
 const TAU=Math.PI*2;
+const INV_TAU=1/TAU;
 function makeField(seed, wrap){
   const n2=makeNoise2(seed), n3=wrap?makeNoise3(seed):null;
-  const at = wrap
-    ? (u,v,f,ox,oy)=>{ const r=f/TAU; return n3(Math.cos(u*TAU)*r+ox, Math.sin(u*TAU)*r, v*f+oy); }
-    : (u,v,f,ox,oy)=>n2(u*f+ox, v*f+oy);
   return {
     wrap:!!wrap,
     fbm(u,v,freq,oct,gain,ox,oy){
       oct=oct||4; gain=gain==null?0.5:gain; ox=ox||0; oy=oy||0;
       let a=1,f=freq,sum=0,nm=0;
-      for(let o=0;o<oct;o++){ sum+=a*at(u,v,f,ox,oy); nm+=a; a*=gain; f*=2; }
+      if(wrap){
+        const ang=u*TAU, cu=Math.cos(ang), su=Math.sin(ang);
+        for(let o=0;o<oct;o++){ const r=f*INV_TAU; sum+=a*n3(cu*r+ox,su*r,v*f+oy); nm+=a; a*=gain; f*=2; }
+      } else {
+        for(let o=0;o<oct;o++){ sum+=a*n2(u*f+ox,v*f+oy); nm+=a; a*=gain; f*=2; }
+      }
       return sum/nm;
     },
     ridged(u,v,freq,oct,gain,ox,oy){
       oct=oct||4; gain=gain==null?0.55:gain; ox=ox||0; oy=oy||0;
       let a=1,f=freq,sum=0,nm=0;
-      for(let o=0;o<oct;o++){ let x=1-Math.abs(at(u,v,f,ox,oy)); x*=x; sum+=a*x; nm+=a; a*=gain; f*=2.1; }
+      if(wrap){
+        const ang=u*TAU, cu=Math.cos(ang), su=Math.sin(ang);
+        for(let o=0;o<oct;o++){ const r=f*INV_TAU; let x=1-Math.abs(n3(cu*r+ox,su*r,v*f+oy)); x*=x; sum+=a*x; nm+=a; a*=gain; f*=2.1; }
+      } else {
+        for(let o=0;o<oct;o++){ let x=1-Math.abs(n2(u*f+ox,v*f+oy)); x*=x; sum+=a*x; nm+=a; a*=gain; f*=2.1; }
+      }
+      return sum/nm;
+    },
+    ridgedMF(u,v,freq,oct,gain,ox,oy){
+      oct=oct||5; gain=gain==null?0.54:gain; ox=ox||0; oy=oy||0;
+      let a=1,f=freq,sum=0,nm=0,weight=1;
+      if(wrap){
+        const ang=u*TAU, cu=Math.cos(ang), su=Math.sin(ang);
+        for(let o=0;o<oct;o++){
+          const r=f*INV_TAU;
+          let x=1-Math.abs(n3(cu*r+ox,su*r,v*f+oy));
+          x=x*x*weight;
+          weight=clamp(x*1.8,0.15,1.0);
+          sum+=a*x; nm+=a; a*=gain; f*=2.1;
+        }
+      } else {
+        for(let o=0;o<oct;o++){
+          let x=1-Math.abs(n2(u*f+ox,v*f+oy));
+          x=x*x*weight;
+          weight=clamp(x*1.8,0.15,1.0);
+          sum+=a*x; nm+=a; a*=gain; f*=2.1;
+        }
+      }
       return sum/nm;
     },
     fbm01(u,v,freq,oct,gain,ox,oy){ return (this.fbm(u,v,freq,oct,gain,ox,oy)+1)/2; }
@@ -378,11 +420,74 @@ function distanceInside(test,gw,gh){
   return d;
 }
 
+/* ---------- 拓扑流量累积（Kahn 算法，O(n)） ---------- */
+function topoAccumulate(n, recv, acc){
+  const indeg = new Uint8Array(n);
+  for(let i=0;i<n;i++){
+    const r=recv[i];
+    if(r>=0) indeg[r]++;
+  }
+  const q = new Int32Array(n);
+  let qh=0, qt=0;
+  for(let i=0;i<n;i++) if(indeg[i]===0) q[qt++]=i;
+  while(qh<qt){
+    const i=q[qh++];
+    const r=recv[i];
+    if(r>=0){
+      acc[r]+=acc[i];
+      if(--indeg[r]===0) q[qt++]=r;
+    }
+  }
+  return acc;
+}
+
+/* ---------- 无缝周期微噪声贴图 + 梯度 ---------- */
+function makeTileNoise(seed, size){
+  size = size || 256;
+  const mask = size - 1;
+  const val = new Float32Array(size * size);
+  const periods = [16, 32, 64];
+  const amps = [0.55, 0.30, 0.15];
+  const h2 = (x, y, s) => {
+    let h = Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(s, 1442695041);
+    h = Math.imul(h ^ (h >>> 13), 1274126177);
+    return ((h ^ (h >>> 16)) >>> 0) / 4294967296 - 0.5;
+  };
+  for(let o=0;o<periods.length;o++){
+    const p = periods[o], amp = amps[o];
+    const sd = (seed + o * 7919) | 0;
+    const step = p / size;
+    for(let y=0;y<size;y++){
+      const fy = y * step, y0 = Math.floor(fy), ty = smoothstep(fy - y0);
+      const y1 = (y0 + 1) % p;
+      const row = y * size;
+      for(let x=0;x<size;x++){
+        const fx = x * step, x0 = Math.floor(fx), tx = smoothstep(fx - x0);
+        const x1 = (x0 + 1) % p;
+        const a = h2(x0, y0, sd), b = h2(x1, y0, sd);
+        const c = h2(x0, y1, sd), d = h2(x1, y1, sd);
+        val[row + x] += amp * ((a + (b - a) * tx) * (1 - ty) + (c + (d - c) * tx) * ty);
+      }
+    }
+  }
+  const gx = new Float32Array(size * size);
+  const gy = new Float32Array(size * size);
+  for(let y=0;y<size;y++){
+    const yu = ((y - 1) & mask) * size, yd = ((y + 1) & mask) * size, row = y * size;
+    for(let x=0;x<size;x++){
+      const xl = (x - 1) & mask, xr = (x + 1) & mask;
+      gx[row + x] = (val[row + xr] - val[row + xl]) * 0.5;
+      gy[row + x] = (val[yd + x] - val[yu + x]) * 0.5;
+    }
+  }
+  return {size, mask, val, gx, gy};
+}
+
 const TYPE_KM={world:20000,continent:4200,peninsula:900,archipelago:2400,
                island:420,inland:1300,interior:1600};
 
 NS.core={clamp,lerp,smoothstep,norm,hash32,makeRng,permTable,makeNoise2,makeNoise3,
-         makeField,MinHeap,normalize01,smoothField,sampleBilinear,resampleGrid,
+         makeField,makeTileNoise,topoAccumulate,MinHeap,normalize01,smoothField,sampleBilinear,resampleGrid,
          N8,N4,vnoise,sharpenRidges,stitchChains,contourMask,contourLevel,chaikin,
          labelComponents,distanceInside,TYPE_KM};
 })(typeof self!=='undefined'?self:this);

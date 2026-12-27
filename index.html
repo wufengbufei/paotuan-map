@@ -5,21 +5,30 @@
 <meta name="baidu_union_verify" content="88eeb2008d9db412ac10f40e9f5c982e">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>跑团世界地图生成器 — 架空世界地图｜免费地图制作</title>
-<meta name="description" content="一个种子生成大陆・河川・城市・国境・地名的架空世界地图制作工具。羊皮纸・绘地图・水墨等7种样式，可导出 PNG／SVG／高度图／GeoJSON。无需注册・免费。">
-<link rel="stylesheet" href="css/base.css?v=4">
+<meta name="description" content="七合一中文跑团地图工作台：世界地图（全彩/羊皮纸/绘地图/水墨/黑白、奇观地标、省界、国徽、测距、3D 视图）与地牢、洞穴/林间、住所、城市、村庄、海岸 VTT 战棋地图生成。">
+<link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/base.css?v=5">
 <link rel="stylesheet" href="css/panel.css?v=4">
-<link rel="stylesheet" href="css/stage.css?v=4">
-<link rel="stylesheet" href="css/modal.css?v=3">
+<link rel="stylesheet" href="css/stage.css?v=5">
+<link rel="stylesheet" href="css/modal.css?v=4">
 <link rel="stylesheet" href="css/view3d.css?v=2">
 </head>
 <body>
 <header>
   <div class="brand">
     <h1>跑团世界地图</h1>
-    <span class="sub">架空世界地图生成器</span>
+    <span class="sub">TTRPG 地图工作台</span>
   </div>
-  <div class="hdr-sp"></div>
-  <div class="hdr-ad" id="hdrAd"></div>
+  <nav class="suite-tabs" aria-label="地图工具切换">
+    <a class="stab active" href="./index.html">世界地图</a>
+    <a class="stab" href="./generators/dungeon/index.html">地牢</a>
+    <a class="stab" href="./generators/cave/index.html">洞穴与林间</a>
+    <a class="stab" href="./generators/dwelling/index.html">住所</a>
+    <a class="stab" href="./generators/city/index.html">城市</a>
+    <a class="stab" href="./generators/village/index.html">村庄</a>
+    <a class="stab" href="./generators/coast/index.html">海岸</a>
+    <a class="stab" href="./overview.html">总览</a>
+  </nav>
   <div class="hdr-acts">
     <button class="ibtn panel-toggle" id="btnPanel" title="参数面板">
       <svg viewBox="0 0 24 24"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg>
@@ -45,6 +54,7 @@
     <div class="stagewrap" id="stagewrap">
       <div class="stage" id="stage">
         <canvas id="cv" width="2560" height="1440"></canvas>
+        <canvas id="cvOver" width="2560" height="1440" class="over"></canvas>
         <div class="brushring" id="brushring"></div>
         <div class="pickring" id="pickring"></div>
       </div>
@@ -73,6 +83,11 @@
         <svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5"/><path d="M12 12v9"/></svg>
         <span class="lbl">3D视图</span>
       </button>
+      <button class="ibtn" id="btnMeasure" title="点击地图测量距离与行程时间（右键撤回一点，Esc退出）">
+        <svg viewBox="0 0 24 24"><path d="M3 17L17 3l4 4L7 21z"/><path d="M7 13l2 2"/><path d="M10 10l2 2"/><path d="M13 7l2 2"/></svg>
+        <span class="lbl">测距</span>
+      </button>
+      <span class="measure-hud" id="measureHud">点击地图添加路径点</span>
       <button class="ibtn" id="btnExitEdit" style="display:none;background:#2e6f9e;border-color:#4a8dbc;color:#eaf3fa"
         title="退出手绘编辑模式">
         <span class="lbl">退出手绘编辑</span>
@@ -193,22 +208,22 @@
 <div class="toast" id="toast"></div>
 <input type="file" id="fileInput" accept=".json,application/json" style="display:none">
 
-<script src="src/core.js?v=2"></script>
-<script src="src/terrain.js?v=3"></script>
+<script src="src/core.js?v=4"></script>
+<script src="src/terrain.js?v=5"></script>
 <script src="src/climate.js?v=3"></script>
-<script src="src/hydrology.js?v=2"></script>
+<script src="src/hydrology.js?v=3"></script>
 <script src="src/biome.js?v=2"></script>
 <script src="src/seaice.js?v=2"></script>
-<script src="src/names.js?v=2"></script>
-<script src="src/world.js?v=2"></script>
-<script src="src/pipeline.js?v=3"></script>
-<script src="src/style.js?v=5"></script>
-<script src="src/render.js?v=5"></script>
-<script src="src/symbols.js?v=2"></script>
-<script src="src/decor.js?v=2"></script>
-<script src="src/exporters.js?v=2"></script>
-<script src="src/lore.js?v=4"></script>
-<script src="src/view3d.js?v=2"></script>
-<script src="src/ui.js?v=21"></script>
+<script src="src/names.js?v=3"></script>
+<script src="src/world.js?v=4"></script>
+<script src="src/pipeline.js?v=5"></script>
+<script src="src/style.js?v=7"></script>
+<script src="src/render.js?v=7"></script>
+<script src="src/symbols.js?v=4"></script>
+<script src="src/decor.js?v=4"></script>
+<script src="src/exporters.js?v=3"></script>
+<script src="src/lore.js?v=5"></script>
+<script src="src/view3d.js?v=3"></script>
+<script src="src/ui.js?v=24"></script>
 </body>
 </html>

@@ -7,18 +7,22 @@
 }
 .modal.show{display:flex}
 .modal .box{
+  display:flex;flex-direction:column;
   background:linear-gradient(180deg,var(--bg1),var(--bg0));
   border:1px solid var(--line);border-radius:10px;
-  padding:22px;max-width:480px;width:100%;max-height:85vh;overflow-y:auto;
+  padding:20px 22px 16px;max-width:480px;width:100%;max-height:86vh;overflow:hidden;
   box-shadow:var(--sh);
 }
 .modal.wide .box{max-width:640px}
 .modal .box h3{
+  flex:none;
   font-family:var(--zh);color:var(--brass);letter-spacing:.14em;
   font-size:15px;margin-bottom:12px;
 }
 .modal .box p{font-size:13px;line-height:1.8;color:var(--txt-2);margin-bottom:10px}
-.modal .foot{display:flex;gap:8px;margin-top:16px;justify-content:flex-end}
+#loreBody,#helpBody{flex:1;min-height:0;overflow-y:auto;padding-right:4px}
+.modal .foot{flex:none;display:flex;gap:8px;margin-top:12px;padding-top:12px;
+  border-top:1px solid var(--line-2);justify-content:flex-end}
 .modal .foot .btn{width:auto;padding:9px 20px}
 .sharerow{display:flex;gap:8px;margin-top:10px}
 .sharerow input{flex:1;min-width:0;background:rgba(255,252,245,.6);border:1px solid var(--line-2);
@@ -26,12 +30,14 @@
 .algo{font-size:12.5px;line-height:1.9;color:var(--txt-2)}
 .algo b{color:var(--brass)}
 
-/* 国家档案卡片 */
+/* 国家/城市/奇观档案卡片 */
 .lore-shield{text-align:center;font-size:32px;margin-bottom:4px}
+.lore-emblem{display:flex;justify-content:center;margin-bottom:6px}
+.lore-emblem canvas{display:block;filter:drop-shadow(0 2px 4px rgba(40,25,10,.28))}
 .lore-name{text-align:center;font-family:var(--zh);font-size:20px;color:var(--txt);margin:0 0 8px;
   letter-spacing:.08em}
-.lore-map{text-align:center;margin:10px 0}
-.lore-map canvas{max-width:100%;border-radius:4px;border:1px solid var(--line-2)}
+.lore-map{text-align:center;margin:8px 0}
+.lore-map canvas{max-width:100%;max-height:110px;width:auto;border-radius:4px;border:1px solid var(--line-2)}
 .lore-fields{margin-top:8px}
 .lore-row{margin-bottom:10px;border-bottom:1px dashed rgba(180,160,120,.3);padding-bottom:8px}
 .lore-row:last-child{border-bottom:none}

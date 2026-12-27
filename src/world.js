@@ -39,11 +39,26 @@ function groupComponents(test,gw,gh,minArea,wrapX){
 }
 
 function innerPoint(cells,gw,gh){
-  const set=new Uint8Array(gw*gh);
-  for(const i of cells) set[i]=1;
-  const d=distanceInside(i=>set[i]===1,gw,gh);
+  let minX=gw, maxX=0, minY=gh, maxY=0;
+  for(let k=0;k<cells.length;k++){
+    const i=cells[k], x=i%gw, y=(i/gw)|0;
+    if(x<minX) minX=x; if(x>maxX) maxX=x;
+    if(y<minY) minY=y; if(y>maxY) maxY=y;
+  }
+  const ox=minX-1, oy=minY-1;
+  const bw=maxX-minX+3, bh=maxY-minY+3;
+  const set=new Uint8Array(bw*bh);
+  for(let k=0;k<cells.length;k++){
+    const i=cells[k], x=(i%gw)-ox, y=((i/gw)|0)-oy;
+    set[y*bw+x]=1;
+  }
+  const d=distanceInside(idx=>set[idx]===1,bw,bh);
   let best=cells[0], bd=-1;
-  for(const i of cells) if(d[i]>bd){ bd=d[i]; best=i; }
+  for(let k=0;k<cells.length;k++){
+    const i=cells[k], x=(i%gw)-ox, y=((i/gw)|0)-oy;
+    const dv=d[y*bw+x];
+    if(dv>bd){ bd=dv; best=i; }
+  }
   return {x:(best%gw)+0.5, y:((best/gw)|0)+0.5, r:bd};
 }
 
@@ -349,8 +364,152 @@ function findEnclosedSeas(biome,gw,gh,Rfrac,thr,minAreaFrac,wrapX){
   return groupComponents(enclosed,gw,gh,Math.max(24,gw*gh*minAreaFrac),wrapX).groups;
 }
 
+/* ---------- 内部省界划分（各国内部城市 BFS） ---------- */
+function buildProvinces(o,owner,cities,nNations){
+  if(!nNations||!cities.length) return [];
+  const {gw,gh,biome}=o;
+  const n=gw*gh;
+  const byNation=Array.from({length:nNations},()=>[]);
+  for(const c of cities){
+    if(c.region>=0&&c.region<nNations) byNation[c.region].push(c);
+  }
+  const prov=new Int32Array(n).fill(-1);
+  const q=new Int32Array(n);
+  let qh=0, qt=0;
+  let nextPid=0;
+  for(let nid=0;nid<nNations;nid++){
+    const list=byNation[nid];
+    if(list.length<2) continue;
+    for(const c of list){
+      const i=c.i;
+      if(i>=0&&i<n&&owner[i]===nid&&prov[i]<0){
+        prov[i]=nextPid++;
+        q[qt++]=i;
+      }
+    }
+  }
+  const land=i=>biome[i]>=B.LAND_MIN||biome[i]===BI.RIVER;
+  while(qh<qt){
+    const i=q[qh++], nid=owner[i], pid=prov[i];
+    const x=i%gw, y=(i/gw)|0;
+    for(let k=0;k<4;k++){
+      let nx=x+N4[k][0]; const ny=y+N4[k][1];
+      if(ny<0||ny>=gh) continue;
+      if(o.wrap) nx=(nx+gw)%gw;
+      else if(nx<0||nx>=gw) continue;
+      const j=ny*gw+nx;
+      if(prov[j]>=0||owner[j]!==nid||!land(j)) continue;
+      prov[j]=pid; q[qt++]=j;
+    }
+  }
+  const segs=[];
+  for(let y=0;y<gh;y++)for(let x=0;x<gw;x++){
+    const i=y*gw+x;
+    const oi=owner[i], pi=prov[i];
+    if(oi<0||pi<0) continue;
+    if(x+1<gw){
+      const j=i+1;
+      if(owner[j]===oi&&prov[j]>=0&&prov[j]!==pi) segs.push([[x+1,y],[x+1,y+1]]);
+    }
+    if(y+1<gh){
+      const j=i+gw;
+      if(owner[j]===oi&&prov[j]>=0&&prov[j]!==pi) segs.push([[x,y+1],[x+1,y+1]]);
+    }
+  }
+  return C.stitchChains(segs,true)
+    .filter(c=>c.pts.length>=4)
+    .map(c=>C.chaikin(c.pts,1,c.closed));
+}
+
+/* ---------- 奇观地标选址（9 类 RPG POI） ---------- */
+function pickPois(o,cities,nations,P,namer){
+  const {gw,gh,elev,sea,biome}=o;
+  const invSea=1/Math.max(0.001,1-sea);
+  const owner=nations?nations.owner:null;
+  const step=Math.max(2,Math.floor(gw/140));
+  const minSep=Math.max(6,gw*0.06);
+  const rnd=makeRng((P.seed^0x901c0de)>>>0);
+  const kinds=['volcano','ruin','tower','temple','keep','mine','lighthouse','wreck','lair'];
+  const pools={};
+  kinds.forEach(k=>{ pools[k]=[]; });
+
+  const hasNeighbor=(x,y,pred)=>{
+    for(let k=0;k<8;k++){
+      let nx=x+N8[k][0]; const ny=y+N8[k][1];
+      if(ny<0||ny>=gh) continue;
+      if(o.wrap) nx=(nx+gw)%gw;
+      else if(nx<0||nx>=gw) continue;
+      if(pred(ny*gw+nx)) return true;
+    }
+    return false;
+  };
+
+  for(let y=step;y<gh-step;y+=step){
+    for(let x=step;x<gw-step;x+=step){
+      const i=y*gw+x, b=biome[i];
+      const h=(elev[i]-sea)*invSea;
+      const oid=owner?owner[i]:-1;
+      if(b===BI.SHALLOW){
+        if(hasNeighbor(x,y,j=>biome[j]>=B.LAND_MIN)) pools.wreck.push(i);
+        continue;
+      }
+      if(b<B.LAND_MIN) continue;
+      const nearOcean=hasNeighbor(x,y,j=>biome[j]<=BI.SHALLOW);
+      const nearLake=hasNeighbor(x,y,j=>biome[j]===BI.LAKE);
+      const nearBorder=oid>=0&&hasNeighbor(x,y,j=>owner[j]>=0&&owner[j]!==oid);
+
+      if(b===BI.ROCK||b===BI.SNOW){
+        if(h>0.68) pools.volcano.push(i);
+        else if(h>0.45) pools.mine.push(i);
+      }
+      if(h>0.45&&h<=0.68&&b!==BI.DESERT&&b!==BI.WETLAND) pools.mine.push(i);
+      if(nearBorder) pools.keep.push(i);
+      if(nearOcean) pools.lighthouse.push(i);
+      if(b===BI.DESERT||b===BI.FOREST||b===BI.RAINFOREST||oid<0) pools.ruin.push(i);
+      if(h>0.28&&h<0.60&&!nearBorder) pools.tower.push(i);
+      if(nearLake||b===BI.FOREST||b===BI.TAIGA||(h>0.32&&h<0.62)) pools.temple.push(i);
+      if(oid<0||b===BI.WETLAND||b===BI.TUNDRA||b===BI.SNOW) pools.lair.push(i);
+    }
+  }
+
+  const chosen=[];
+  const ok=(x,y)=>{
+    for(const c of cities) if(Math.hypot(c.x-x,c.y-y)<minSep*0.92) return false;
+    for(const p of chosen) if(Math.hypot(p.x-x,p.y-y)<minSep) return false;
+    return true;
+  };
+  const tryPick=kind=>{
+    const pool=pools[kind];
+    if(!pool||!pool.length) return false;
+    for(let t=0;t<28;t++){
+      const i=pool[(rnd()*pool.length)|0];
+      const x=(i%gw)+0.5, y=((i/gw)|0)+0.5;
+      if(!ok(x,y)) continue;
+      chosen.push({
+        id:'poi-'+kind+'-'+i,
+        kind, i, x, y,
+        name:namer.poiName?namer.poiName(kind):kind,
+        region:owner?owner[i]:-1,
+        coastal:isCoastalCell(o,i)
+      });
+      return true;
+    }
+    return false;
+  };
+
+  // 先尽量每种来一个，确保多样性
+  for(const k of kinds) tryPick(k);
+  // 再补足到 10~14 个
+  const target=Math.min(14,Math.max(8,10+Math.floor(rnd()*4)));
+  let guard=0;
+  while(chosen.length<target&&guard++<40){
+    tryPick(kinds[(rnd()*kinds.length)|0]);
+  }
+  return chosen;
+}
+
 /* ---------- 标签候选 ---------- */
-function buildLabels(o,LN,cities,nations,P,marks){
+function buildLabels(o,LN,cities,nations,P,marks,pois){
   const {gw,gh,biome,elev,sea,lakes,rivers}=o;
   const out=[];
   const area=gw*gh;
@@ -482,6 +641,12 @@ function buildLabels(o,LN,cities,nations,P,marks){
         {priority:6,scale:0.8,anchor:true,entityId:m.id});
     });
   }
+  if(P.features.pois!==false&&P.features.labels&&pois){
+    pois.forEach(p=>{
+      if(p.name) push('poi', p.name, p.x, p.y,
+        {priority:3,scale:0.72,anchor:true,poiKind:p.kind,entityId:p.id});
+    });
+  }
   return out;
 }
 function clampAngle(a){
@@ -519,13 +684,22 @@ function isCoastalCell(o,i){
 }
 
 /* ---------- 道路与航路 ---------- */
+let _aDist=new Float64Array(0), _aFrom=new Int32Array(0), _aStamp=new Int32Array(0), _aGen=0;
 function astarGrid(gw,gh,startI,goalI,cellCost,moveExtra,wrapX){
   const n=gw*gh;
-  const dist=new Float64Array(n).fill(Infinity);
-  const from=new Int32Array(n).fill(-1);
+  if(_aStamp.length<n){
+    _aDist=new Float64Array(n);
+    _aFrom=new Int32Array(n);
+    _aStamp=new Int32Array(n);
+    _aGen=0;
+  }
+  _aGen=(_aGen+1)|0;
+  if(_aGen===0){ _aStamp.fill(0); _aGen=1; }
+  const gen=_aGen, dist=_aDist, from=_aFrom, stamp=_aStamp;
   const gx=goalI%gw, gy=(goalI/gw)|0;
   const heap=new MinHeap(1024);
-  dist[startI]=0; heap.push(startI,0);
+  stamp[startI]=gen; dist[startI]=0; from[startI]=-1;
+  heap.push(startI,0);
   const SQ2=Math.SQRT2;
   let guard=n*6;
   while(heap.size&&guard-->0){
@@ -542,15 +716,15 @@ function astarGrid(gw,gh,startI,goalI,cellCost,moveExtra,wrapX){
       if(cc===Infinity) continue;
       const step=(N8[k][0]&&N8[k][1])?SQ2:1;
       const nd=d0+step*(cc+(moveExtra?moveExtra(i,j):0));
-      if(nd<dist[j]-1e-9){
-        dist[j]=nd; from[j]=i;
+      if(stamp[j]!==gen||nd<dist[j]-1e-9){
+        stamp[j]=gen; dist[j]=nd; from[j]=i;
         let hx=Math.abs(nx-gx);
         if(wrapX&&hx>gw/2) hx=gw-hx;
         heap.push(j, nd+Math.hypot(hx,ny-gy));
       }
     }
   }
-  if(from[goalI]<0&&startI!==goalI) return null;
+  if(stamp[goalI]!==gen||(from[goalI]<0&&startI!==goalI)) return null;
   const path=[]; let i=goalI;
   while(i>=0){ path.push(i); if(i===startI)break; i=from[i]; }
   return path.reverse();
@@ -874,9 +1048,12 @@ function build(o,P,ov){
       });
       nations={owner,dist,list,borders:borderChains(owner,o.gw,o.gh,o.biome),
                frontiers:frontierChains(owner,o.gw,o.gh,o.biome),
-               wallBorders:seaBorderChains(o,owner)};
+               wallBorders:seaBorderChains(o,owner),
+               provinceBorders:[]};
       cities.forEach(c=>{ c.region=owner[c.i]; });
       caps.forEach((c,id)=>{ c.region=id; });
+      if(P.features.provinces!==false)
+        nations.provinceBorders=buildProvinces(o,owner,cities,nNations);
 
       const wildMap=new Int32Array(owner.length).fill(-1);
       const wilds=[];
@@ -972,8 +1149,9 @@ function build(o,P,ov){
             icon:m.icon||'tower', name:m.name||''};
   });
 
-  const labels=buildLabels(o,LN,cities,nations,P,marks);
-  return {cities,nations,labels,title:LN.title.title(P.worldType),marks,
+  const pois=(P.features.pois!==false)?pickPois(o,cities,nations,P,namer):[];
+  const labels=buildLabels(o,LN,cities,nations,P,marks,pois);
+  return {cities,nations,labels,title:LN.title.title(P.worldType),marks,pois,
           roads:routes.roads,searoutes:routes.searoutes,bridges:routes.bridges};
 }
 

@@ -29,8 +29,10 @@ let seedHistory=[];
 
 // 视图
 let viewScale=1, viewX=0, viewY=0;
+let measureMode=false, measurePts=[];
 
 const canvas=$('cv'), ctx=canvas.getContext('2d');
+const cvOver=$('cvOver'), octx=cvOver?cvOver.getContext('2d'):null;
 const stage=$('stage'), stagewrap=$('stagewrap');
 
 /* ---------- 工具 ---------- */
@@ -122,7 +124,7 @@ const WORLD_OPTS=[
   {v:'archipelago',label:'群岛'},{v:'island',label:'孤岛'},
   {v:'inland',label:'内海'},{v:'interior',label:'内陆'}
 ];
-const DETAIL_OPTS=[{v:160,label:'粗略'},{v:240,label:'标准'},{v:320,label:'精细'},{v:420,label:'最精细'}];
+const DETAIL_OPTS=[{v:320,label:'快速'},{v:480,label:'标准'},{v:640,label:'精细'},{v:800,label:'超精细'}];
 const WIND_DIR16=['东','东南偏东','东南','东南偏南','南','西南偏南','西南','西南偏西',
                   '西','西北偏西','西北','西北偏北','北','东北偏北','东北','东北偏东'];
 const windDirLabel=deg=>{
@@ -304,14 +306,16 @@ function buildPanel(){
   body.appendChild(section('map-face','图面',false,[
     toggles([
       {k:'labels',label:'地名'},{k:'cities',label:'城市'},
-      {k:'borders',label:'国境'},{k:'symbols',label:'象形符号'},
+      {k:'pois',label:'奇观地标'},{k:'borders',label:'国境'},
+      {k:'provinces',label:'省界'},{k:'symbols',label:'象形符号'},
       {k:'roads',label:'街道'},{k:'searoutes',label:'航路'},
+      {k:'rhumb',label:'航向线'},{k:'emblems',label:'国徽'},
       {k:'frame',label:'装饰框'},{k:'compass',label:'罗盘'},
       {k:'scalebar',label:'比例尺'},{k:'title',label:'题签'},
       {k:'shade',label:'阴影'},{k:'grid',label:'经纬线'}
     ],k=>P.features[k],(k,v)=>{
       P.features[k]=v;
-      if(k==='labels'||k==='cities'||k==='borders') regenerate({snapshot:false});
+      if(k==='labels'||k==='cities'||k==='borders'||k==='pois'||k==='provinces') regenerate({snapshot:false});
       else redraw();
       saveLocal();
     }),
@@ -325,7 +329,7 @@ function buildPanel(){
     ]),
     seg(DETAIL_OPTS,()=>P.detail,v=>{
       P.detail=v;
-      overlay=PL.resampleOverlay(overlay,v,Math.round(v*0.75));
+      overlay=PL.resampleOverlay(overlay,v,Math.round(v*9/16));
       if(overlay){ overlay.rev=(overlay.rev||0)+1; overlay.ownerRev=(overlay.ownerRev||0)+1; }
       regenerate({snapshot:false});
     },4)
@@ -350,6 +354,7 @@ function buildPanel(){
       editPanel.style.display=v?'':'none';
       stage.classList.toggle('editing',v);
       if(v&&placeMode){ placeMode=null; stage.classList.remove('placing'); rebuildPanel(); }
+      if(v&&measureMode){ setMeasureMode(false); }
       updateModeExitBtns();
     }),
     editPanel
@@ -357,8 +362,8 @@ function buildPanel(){
 
   body.appendChild(section('Output','导出',true,[
     el('div',{class:'btnrow c2'},[
-      el('button',{class:'btn ghost',type:'button',text:'PNG',onclick:()=>exportPNG(1900)}),
-      el('button',{class:'btn ghost',type:'button',text:'PNG 大',onclick:()=>exportPNG(3200)}),
+      el('button',{class:'btn ghost',type:'button',text:'PNG',onclick:()=>exportPNG(2560)}),
+      el('button',{class:'btn ghost',type:'button',text:'PNG 4K',onclick:()=>exportPNG(3840)}),
       el('button',{class:'btn ghost',type:'button',text:'SVG',onclick:()=>exportSVG()}),
       el('button',{class:'btn ghost',type:'button',text:'GeoJSON',onclick:()=>exportGeoJSON()}),
       el('button',{class:'btn ghost',type:'button',text:'高度图',onclick:()=>exportHeightmap()}),
@@ -382,6 +387,7 @@ function buildPanel(){
         ()=>placeMode,v=>{
           placeMode=v; moving=null;
           if(v&&editOn){ editOn=false; stage.classList.remove('editing'); rebuildPanel(); }
+          if(v&&measureMode){ setMeasureMode(false); }
           stage.classList.toggle('placing',!!v);
           updateModeExitBtns();
         },3),
@@ -454,15 +460,17 @@ function fitStage(){
   stage.style.transform=`scale(${s*viewScale}) translate(${viewX}px,${viewY}px)`;
   stage.dataset.fit=s;
 }
-function redraw(){
+function redraw(opt,onDone){
   if(!G) return;
   busy(true);
   requestAnimationFrame(()=>{
     applyNameOverrides(collectNameOverrides());
-    RD.drawMap(ctx,canvas.width,canvas.height,G,P);
+    RD.drawMap(ctx,canvas.width,canvas.height,G,P,opt);
     $('mapTitle').innerHTML='《<b>'+G.title+'</b>》';
     busy(false);
     fitStage();
+    if(measureMode) drawMeasureOverlay();
+    if(onDone) onDone();
   });
 }
 function busy(on){ $('busy').classList.toggle('show',!!on); }
@@ -472,16 +480,22 @@ function regenerate(opt){
   busy(true);
   setTimeout(()=>{
     G=pipe.run(P,overlay);
-    redraw();
-    if(opt.snapshot!==false) commitEdit();
-    pushSeedHistory();
-    saveLocal();
+    redraw(null,()=>{
+      if(opt.snapshot!==false) commitEdit();
+      pushSeedHistory();
+      saveLocal();
+    });
   },30);
 }
 
-/* ---------- 种子历史 ---------- */
+/* ---------- 种子历史（绘制完成后缩放为JPEG缩略图） ---------- */
 function pushSeedHistory(){
-  const thumb=canvas.toDataURL('image/png',0.5);
+  const tw=128, th=72;
+  const tc=document.createElement('canvas');
+  tc.width=tw; tc.height=th;
+  const tctx=tc.getContext('2d');
+  tctx.drawImage(canvas,0,0,tw,th);
+  const thumb=tc.toDataURL('image/jpeg',0.72);
   seedHistory=seedHistory.filter(s=>s.params.seed!==P.seed);
   seedHistory.unshift({params:PL.cloneParams(P),thumb});
   if(seedHistory.length>8) seedHistory.pop();
@@ -661,11 +675,34 @@ canvas.addEventListener('wheel',e=>{
   updateZoomV(); fitStage();
 },{passive:false});
 
-/* 点击地图：陆地弹国家档案，水域弹海域卡片 */
+/* 点击地图：测距模式下加点；浏览模式下优先命中城市/奇观，再国家/水域 */
 function handleTap(cx,cy){
   try{
     const p=canvasPos({clientX:cx,clientY:cy});
     if(!G||!G.biome) return;
+    const gx=p.x/canvas.width*G.gw, gy=p.y/canvas.height*G.gh;
+    if(measureMode){
+      measurePts.push([gx,gy]);
+      drawMeasureOverlay();
+      return;
+    }
+    const hitR=Math.max(6,G.gw*0.016);
+    if(P.features.cities!==false&&G.cities){
+      let best=null, bd=hitR;
+      for(const c of G.cities){
+        const d=Math.hypot(c.x-gx,c.y-gy);
+        if(d<bd){ bd=d; best=c; }
+      }
+      if(best){ showCityLore(best); return; }
+    }
+    if(P.features.pois!==false&&G.pois){
+      let best=null, bd=hitR;
+      for(const po of G.pois){
+        const d=Math.hypot(po.x-gx,po.y-gy);
+        if(d<bd){ bd=d; best=po; }
+      }
+      if(best){ showPoiLore(best); return; }
+    }
     const gi=Math.max(0,Math.min(G.gw*G.gh-1,(Math.floor(p.gy)*G.gw+Math.floor(p.gx))|0));
     const b=G.biome[gi];
     const isLand=b>=NS.biome.LAND_MIN;
@@ -681,6 +718,86 @@ function handleTap(cx,cy){
     }
   }catch(err){ toast('点击出错: '+err.message); }
 }
+
+/* ---------- 跑团测距与行程时间计算 ---------- */
+function setMeasureMode(on){
+  measureMode=!!on;
+  const btn=$('btnMeasure');
+  if(btn) btn.classList.toggle('on',measureMode);
+  stage.classList.toggle('measuring',measureMode);
+  if(measureMode){
+    if(editOn){ editOn=false; stage.classList.remove('editing'); rebuildPanel(); }
+    if(placeMode){ placeMode=null; stage.classList.remove('placing'); rebuildPanel(); }
+    updateModeExitBtns();
+    toast('已进入测距模式：点击加点，右键撤回，Esc退出');
+  } else {
+    measurePts=[];
+  }
+  drawMeasureOverlay();
+}
+function drawMeasureOverlay(){
+  if(!octx||!cvOver) return;
+  const cw=cvOver.width, ch=cvOver.height;
+  octx.clearRect(0,0,cw,ch);
+  const hud=$('measureHud');
+  if(!measureMode){
+    if(hud) hud.classList.remove('show');
+    return;
+  }
+  if(hud) hud.classList.add('show');
+  if(!G||!measurePts.length){
+    if(hud) hud.textContent='点击地图添加路径点';
+    return;
+  }
+  const sx=cw/G.gw, sy=ch/G.gh, unit=cw/1000;
+  const kmPerCell=(C.TYPE_KM[G.worldType]||3000)/G.gw;
+  let totalKm=0;
+  octx.save();
+  if(measurePts.length>=2){
+    octx.lineCap='round'; octx.lineJoin='round';
+    octx.beginPath();
+    octx.moveTo(measurePts[0][0]*sx,measurePts[0][1]*sy);
+    for(let i=1;i<measurePts.length;i++) octx.lineTo(measurePts[i][0]*sx,measurePts[i][1]*sy);
+    octx.strokeStyle='rgba(20,12,6,0.72)';
+    octx.lineWidth=4.2*unit;
+    octx.stroke();
+    octx.setLineDash([8*unit,5*unit]);
+    octx.strokeStyle='#ffe28a';
+    octx.lineWidth=2.4*unit;
+    octx.stroke();
+    octx.setLineDash([]);
+    for(let i=1;i<measurePts.length;i++){
+      const a=measurePts[i-1], b=measurePts[i];
+      totalKm+=Math.hypot(b[0]-a[0],b[1]-a[1])*kmPerCell;
+    }
+  }
+  octx.font=`700 ${Math.round(11*unit)}px "Noto Serif SC","Songti SC",sans-serif`;
+  octx.textAlign='center'; octx.textBaseline='middle';
+  for(let i=0;i<measurePts.length;i++){
+    const x=measurePts[i][0]*sx, y=measurePts[i][1]*sy;
+    octx.beginPath(); octx.arc(x,y,7.5*unit,0,Math.PI*2);
+    octx.fillStyle=i===0?'#4ca864':(i===measurePts.length-1?'#d85838':'#e2b850');
+    octx.fill();
+    octx.lineWidth=1.8*unit; octx.strokeStyle='#1f160c'; octx.stroke();
+    octx.fillStyle='#1f160c';
+    octx.fillText(String(i+1),x,y+0.5*unit);
+  }
+  octx.restore();
+  if(hud){
+    if(measurePts.length<2) hud.textContent='再点击一点开始计算距离';
+    else {
+      const km=Math.round(totalKm);
+      const walk=(totalKm/30).toFixed(1), ride=(totalKm/60).toFixed(1), sail=(totalKm/150).toFixed(1);
+      hud.textContent=`总距 ${km.toLocaleString()} km · 步行 ${walk}日 / 骑行 ${ride}日 / 帆船 ${sail}日`;
+    }
+  }
+}
+canvas.addEventListener('contextmenu',e=>{
+  if(!measureMode) return;
+  e.preventDefault();
+  if(measurePts.length){ measurePts.pop(); drawMeasureOverlay(); }
+});
+$('btnMeasure')&&($('btnMeasure').onclick=()=>setMeasureMode(!measureMode));
 function clampViewScale(s){ return Math.max(0.75,Math.min(6,s)); }
 let overlayRedrawTm=null;
 function redrawOverlay(){
@@ -698,7 +815,8 @@ function redrawOverlay(){
       }
     }
     pipe.reclassify(G,P);
-    redraw();
+    G._rev=(G._rev||0)+1;
+    redraw({fast:true});
   },60);
 }
 
@@ -753,7 +871,7 @@ function exportPlain(){
   const bak={frame:P.features.frame,compass:P.features.compass,scalebar:P.features.scalebar,title:P.features.title};
   P.features.frame=P.features.compass=P.features.scalebar=P.features.title=false;
   const cv=document.createElement('canvas');
-  cv.width=1900; cv.height=Math.round(canvas.height*1900/canvas.width);
+  cv.width=2560; cv.height=Math.round(canvas.height*2560/canvas.width);
   RD.drawMap(cv.getContext('2d'),cv.width,cv.height,G,P);
   P.features.frame=bak.frame;P.features.compass=bak.compass;P.features.scalebar=bak.scalebar;P.features.title=bak.title;
   cv.toBlob(b=>EX.download('地图-无框-'+P.seed+'.png',b),'image/png');
@@ -971,7 +1089,47 @@ function showLore(oid){
   ];
   const cv=document.createElement('canvas');
   NS.lore.drawTerritoryOutline(cv,G,N);
-  renderLoreCard('🛡️', fields, key, cv.width>0?cv:null);
+  let emblemCv=null;
+  if(lore.emblemSpec&&NS.decor&&NS.decor.drawEmblem){
+    emblemCv=document.createElement('canvas');
+    emblemCv.width=64; emblemCv.height=74;
+    NS.decor.drawEmblem(emblemCv.getContext('2d'),32,37,50,lore.emblemSpec);
+  }
+  renderLoreCard('🛡️', fields, key, cv.width>0?cv:null, emblemCv);
+}
+
+function showCityLore(city){
+  if(!G||!NS.lore||!NS.lore.buildCityLore) return;
+  const over=collectNameOverrides();
+  const lore=NS.lore.buildCityLore(G,city,P,over);
+  const key='city-'+P.seed+'-'+(city.id||city.i);
+  const saved=loadLoreEdit(key)||{};
+  const fields=[
+    {label:'名称', key:'name', value:saved.name!==undefined?saved.name:lore.name, editable:true},
+    {label:'类型', key:'typeLabel', value:lore.typeLabel, editable:false},
+    {label:'所属', key:'regionName', value:lore.regionName, editable:false},
+    {label:'人口', key:'population', value:saved.population!==undefined?saved.population:lore.population, editable:true},
+    {label:'特产', key:'specialty', value:saved.specialty!==undefined?saved.specialty:lore.specialty, editable:true},
+    {label:'风貌与传闻', key:'overview', value:saved.overview!==undefined?saved.overview:(lore.overview+' '+lore.hook), editable:true, multiline:true}
+  ];
+  renderLoreCard(city.type==='capital'?'👑':city.type==='port'?'⚓':'🏰', fields, key, null, null);
+}
+
+function showPoiLore(poi){
+  if(!G||!NS.lore||!NS.lore.buildPoiLore) return;
+  const over=collectNameOverrides();
+  const lore=NS.lore.buildPoiLore(G,poi,P,over);
+  const key='poi-'+P.seed+'-'+(poi.id||poi.i);
+  const saved=loadLoreEdit(key)||{};
+  const icons={volcano:'🌋',ruin:'🏛️',tower:'🗼',temple:'⛩️',keep:'🏯',mine:'⛏️',lighthouse:'🚨',wreck:'⛵',lair:'🐉'};
+  const fields=[
+    {label:'名称', key:'name', value:saved.name!==undefined?saved.name:lore.name, editable:true},
+    {label:'类型', key:'kindLabel', value:lore.kindLabel, editable:false},
+    {label:'所在', key:'regionName', value:lore.regionName, editable:false},
+    {label:'危险度', key:'danger', value:saved.danger!==undefined?saved.danger:lore.danger, editable:true},
+    {label:'传闻与冒险钩子', key:'overview', value:saved.overview!==undefined?saved.overview:(lore.legend+' '+lore.hook), editable:true, multiline:true}
+  ];
+  renderLoreCard(icons[poi.kind]||'📍', fields, key, null, null);
 }
 
 function showSeaLore(gi){
@@ -988,21 +1146,26 @@ function showSeaLore(gi){
     {label:'沿岸', key:'coast', value:lore.coast, editable:false},
     {label:'概况', key:'overview', value:saved.overview!==undefined?saved.overview:lore.overview, editable:true, multiline:true},
   ];
-  renderLoreCard('🌊', fields, key, null);
+  renderLoreCard('🌊', fields, key, null, null);
 }
 
-function renderLoreCard(icon, fields, key, miniCanvas){
+function renderLoreCard(icon, fields, key, miniCanvas, emblemCanvas){
   loreCtx={key, fields};
   const nameF=fields.find(f=>f.key==='name');
   const body=$('loreBody');
   body.innerHTML='';
-  body.appendChild(el('div',{class:'lore-shield',text:icon}));
+  if(emblemCanvas){
+    body.appendChild(el('div',{class:'lore-emblem'},[emblemCanvas]));
+  } else {
+    body.appendChild(el('div',{class:'lore-shield',text:icon}));
+  }
   body.appendChild(el('h2',{class:'lore-name',text:(nameF?nameF.value:'')||'—'}));
   body.appendChild(el('hr'));
   if(miniCanvas) body.appendChild(el('div',{class:'lore-map'},[miniCanvas]));
   const fw=el('div',{class:'lore-fields'});
   fields.forEach(f=>fw.appendChild(fieldRow(f)));
   body.appendChild(fw);
+  body.scrollTop=0;
   $('loreEdit').style.display='';
   $('loreSave').style.display='none';
   $('loreModal').classList.add('show');
@@ -1077,6 +1240,7 @@ window.addEventListener('keydown',e=>{
   if(e.key==='Escape'){
     document.querySelectorAll('.modal.show').forEach(m=>m.classList.remove('show'));
     if(NS.view3d) NS.view3d.close();
+    if(measureMode) setMeasureMode(false);
   }
 });
 
@@ -1087,7 +1251,13 @@ function saveLocal(){
 function loadLocal(){
   try{
     const s=localStorage.getItem('fmap-cfg');
-    if(s) P=Object.assign(PL.cloneParams(PL.DEFAULTS),JSON.parse(s));
+    if(s){
+      const def=PL.cloneParams(PL.DEFAULTS);
+      const saved=JSON.parse(s);
+      P=Object.assign(def,saved);
+      P.features=Object.assign(PL.cloneParams(PL.DEFAULTS).features,saved.features||{});
+      if(P.detail===420) P.detail=640;
+    }
   }catch(e){}
 }
 function loadShareLink(){

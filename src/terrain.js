@@ -100,8 +100,10 @@ function build(P){
       const u=x/gw, v=y/gw;
       const nx=u-0.5, ny=(y/gh-0.5);
       const wu=u+0.18*warpF.fbm(u,v,2,3),
-            wv=v+0.18*warpF.fbm(u,v,2,3,5.2,1.3);
-      let e=base.fbm01(wu,wv,freq,P.rough);
+            wv=v+0.18*warpF.fbm(u,v,2,3,0.5,5.2,1.3);
+      const fu=wu+0.030*warpF.fbm(wu,wv,7.2,2,0.52,19.3,11.7),
+            fv=wv+0.030*warpF.fbm(wu,wv,7.2,2,0.52,31.7,23.1);
+      let e=base.fbm01(fu,fv,freq,Math.min(8,P.rough+2),0.50);
       const i=y*gw+x;
       let fragT=0;
       let regAmp=1;
@@ -113,7 +115,7 @@ function build(P){
         e=low+(e-low)*regAmp;
       }
       if(mtnWeight>0||tect>0)
-        ridge[i]=ridgeF.ridged(wu,wv,freq*1.15,Math.min(P.rough+1,6),0.52)*Math.min(1.25,regAmp);
+        ridge[i]=ridgeF.ridgedMF(fu,fv,freq*1.15,Math.min(P.rough+1,6),0.54)*Math.min(1.25,regAmp);
 
       // 板块边界距离与汇聚度
       {
@@ -281,7 +283,8 @@ function build(P){
   }
 
   // 水力侵蚀
-  erode(elev,gw,gh,seaLevel,6,0.0065);
+  const erodeIters=Math.round(7+clamp((gw-320)/160,0,4));
+  erode(elev,gw,gh,seaLevel,erodeIters,0.0065,wrap);
 
   // 棱线锐化
   if(P.ridgeSharp>0) C.sharpenRidges(elev,gw,gh,seaLevel,P.ridgeSharp);
@@ -290,43 +293,71 @@ function build(P){
           worldType:P.worldType,clipType};
 }
 
-/* 简易水力侵蚀：流_power_律 */
-function erode(elev,gw,gh,sea,iters,rate){
+/* 简易水力侵蚀：流_power_律 + 拓扑累积 + 轻度热侵蚀弛豫 */
+function erode(elev,gw,gh,sea,iters,rate,wrap){
   const n=gw*gh;
   const N8=C.N8;
   const acc=new Float32Array(n);
   const recv=new Int32Array(n).fill(-1);
+  const scale=420/gw;
+  const effRate=rate*Math.pow(scale,0.85);
   for(let it=0;it<iters;it++){
-    // D8 流向
+    // D8 流向（严格下坡，保证 DAG 无环）
     for(let y=0;y<gh;y++)for(let x=0;x<gw;x++){
       const i=y*gw+x;
-      if(elev[i]<=sea) continue;
+      if(elev[i]<=sea) { recv[i]=-1; continue; }
       let best=-1, bestDrop=0;
       for(let k=0;k<8;k++){
-        const nx=x+N8[k][0], ny=y+N8[k][1];
-        if(nx<0||ny<0||nx>=gw||ny>=gh) continue;
+        let nx=x+N8[k][0]; const ny=y+N8[k][1];
+        if(ny<0||ny>=gh) continue;
+        if(wrap){ nx=(nx+gw)%gw; } else if(nx<0||nx>=gw) continue;
         const j=ny*gw+nx;
         const drop=elev[i]-elev[j];
         if(drop>bestDrop){ bestDrop=drop; best=j; }
       }
       recv[i]=best;
     }
-    // 流量（高→低累计）
+    // O(n) 拓扑流量累积
     acc.fill(1);
-    const order=new Int32Array(n);
-    for(let i=0;i<n;i++) order[i]=i;
-    order.sort((a,b)=>elev[b]-elev[a]);
-    for(let k=0;k<n;k++){
-      const i=order[k], r=recv[i];
-      if(r>=0) acc[r]+=acc[i];
-    }
+    C.topoAccumulate(n,recv,acc);
     // 按流量下切
     for(let i=0;i<n;i++){
       if(elev[i]<=sea) continue;
-      const cut=rate*Math.sqrt(acc[i]);
+      const cut=effRate*Math.sqrt(acc[i]);
       const nv=elev[i]-cut;
       elev[i]=Math.max(sea+0.001, nv*0.5+elev[i]*0.5);
     }
+  }
+  // 1 次轻度热侵蚀（坍塌弛豫），去除单格噪点刺峰
+  const talus=0.065*scale;
+  const dE=new Float32Array(n);
+  for(let y=0;y<gh;y++)for(let x=0;x<gw;x++){
+    const i=y*gw+x, ei=elev[i];
+    if(ei<=sea) continue;
+    let maxD=0, sumExcess=0;
+    for(let k=0;k<4;k++){
+      let nx=x+C.N4[k][0]; const ny=y+C.N4[k][1];
+      if(ny<0||ny>=gh) continue;
+      if(wrap){ nx=(nx+gw)%gw; } else if(nx<0||nx>=gw) continue;
+      const j=ny*gw+nx;
+      const d=ei-elev[j];
+      if(d>talus){ sumExcess+=d-talus; if(d>maxD) maxD=d; }
+    }
+    if(sumExcess>0){
+      const move=0.35*(maxD-talus);
+      dE[i]-=move;
+      for(let k=0;k<4;k++){
+        let nx=x+C.N4[k][0]; const ny=y+C.N4[k][1];
+        if(ny<0||ny>=gh) continue;
+        if(wrap){ nx=(nx+gw)%gw; } else if(nx<0||nx>=gw) continue;
+        const j=ny*gw+nx;
+        const d=ei-elev[j];
+        if(d>talus) dE[j]+=move*(d-talus)/sumExcess;
+      }
+    }
+  }
+  for(let i=0;i<n;i++){
+    if(elev[i]>sea) elev[i]=Math.max(sea+0.0005,Math.min(1,elev[i]+dE[i]));
   }
 }
 

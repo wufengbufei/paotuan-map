@@ -47,7 +47,7 @@ function close(){
 /* 把当前 2D 地图画成贴图（无阴影无装饰） */
 function drapeTexture(){
   const cv=document.createElement('canvas');
-  cv.width=1024; cv.height=768;
+  cv.width=2048; cv.height=1152;
   const c2=cv.getContext('2d');
   const p=NS.pipeline.cloneParams(curP);
   p.features.shade=false; p.features.symbols=false;
@@ -90,16 +90,21 @@ function buildScene(){
   scene.userData.sun=sun;
   applyAzim();
 
-  // 地形
+  // 地形（双线性重采样，最高 512×288 网格）
   const G=curG, gw=G.gw, gh=G.gh;
   const WORLD=100;
-  const geo=new THREE.PlaneGeometry(WORLD,WORLD*gh/gw,gw-1,gh-1);
+  const segX=Math.min(gw-1,512), segY=Math.min(gh-1,288);
+  const geo=new THREE.PlaneGeometry(WORLD,WORLD*gh/gw,segX,segY);
   geo.rotateX(-Math.PI/2);
   const pos=geo.attributes.position;
-  for(let i=0;i<pos.count;i++){
-    const x=i%gw, y=(i/gw)|0;
-    const e=G.elev[y*gw+x];
-    pos.setY(i,e*WORLD*0.10);
+  const cols=segX+1, rows=segY+1;
+  for(let iy=0;iy<rows;iy++){
+    const gy=iy/(rows-1)*(gh-1);
+    for(let ix=0;ix<cols;ix++){
+      const gx=ix/(cols-1)*(gw-1);
+      const e=NS.core.sampleBilinear(G.elev,gw,gh,gx,gy);
+      pos.setY(iy*cols+ix,e*WORLD*0.10);
+    }
   }
   geo.computeVertexNormals();
   const texCv=drapeTexture();

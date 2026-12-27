@@ -3,3 +3,4 @@ color-picker.html
 ._*
 .DS_Store
 *.tar.gz
+node_modules/

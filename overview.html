@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>中文 TTRPG 地图生成器 · VTT 精绘工作台</title>
+  <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="./assets/style.css?v=3" />
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./index.html">
+      <span>中文 TTRPG 地图生成器</span>
+      <span class="brand-badge">VTT 精绘版</span>
+    </a>
+    <nav class="nav-tabs">
+      <a class="nav-tab" href="./index.html">世界地图</a>
+      <a class="nav-tab" href="./generators/dungeon/index.html">地牢</a>
+      <a class="nav-tab" href="./generators/cave/index.html">洞穴与林间</a>
+      <a class="nav-tab" href="./generators/dwelling/index.html">住所</a>
+      <a class="nav-tab" href="./generators/city/index.html">城市</a>
+      <a class="nav-tab" href="./generators/village/index.html">村庄</a>
+      <a class="nav-tab" href="./generators/coast/index.html">海岸</a>
+      <a class="nav-tab active" href="./overview.html">总览</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="landing-hero">
+      <div class="hero-eyebrow">纯本地浏览器生成 · 现代精绘彩图与 VTT 战棋质感</div>
+      <h1>一键生成可直接开团的中文跑团地图</h1>
+      <p>
+        面向跑团主持人（DM / KP）打造的七合一定制制图工作台。覆盖宏观架空世界地图与微观战棋场景，
+        内置程序化地形、光影晕渲、智能防重叠标注、5 尺战棋网格切换与高清 PNG / SVG / 地点清单导出。
+      </p>
+      <div class="feature-pills">
+        <span class="feature-pill">世界地图支持 5 种画风 / 3D 视图 / 测距</span>
+        <span class="feature-pill">支持 Foundry VTT / Roll20 纯净底图导出</span>
+        <span class="feature-pill">5 尺标准战棋网格随时切换</span>
+        <span class="feature-pill">种子编号一键复现与分享</span>
+      </div>
+    </section>
+
+    <section class="suite-grid">
+      <a class="suite-card" href="./index.html">
+        <div class="card-preview">
+          <canvas id="prevWorld" width="440" height="240"></canvas>
+          <span class="card-tag">架空世界</span>
+        </div>
+        <div class="card-body">
+          <h2 class="card-title">世界地图生成器</h2>
+          <p class="card-desc">全彩 / 羊皮纸 / 绘地图 / 水墨 / 黑白 5 种画风。包含亚像素生物群系、山脉晕渲、省界、奇观地标、国徽、航向线、跑团测距、3D 视图与 4K 导出。</p>
+          <span class="card-cta">进入世界地图 →</span>
+        </div>
+      </a>
+      <a class="suite-card" href="./generators/dungeon/index.html">
+        <div class="card-preview">
+          <canvas id="prevDungeon" width="440" height="240"></canvas>
+          <span class="card-tag">战棋地城</span>
+        </div>
+        <div class="card-body">
+          <h2 class="card-title">地牢生成器</h2>
+          <p class="card-desc">古墓石窟、幽暗地底与炽热熔岩三种主题。包含石板肌理、厚壁投影、火盆暖光、柱厅、陷阱宝箱与无重叠编号。</p>
+          <span class="card-cta">进入地牢工作台 →</span>
+        </div>
+      </a>
+
+      <a class="suite-card" href="./generators/cave/index.html">
+        <div class="card-preview">
+          <canvas id="prevCave" width="440" height="240"></canvas>
+          <span class="card-tag">自然遭遇</span>
+        </div>
+        <div class="card-body">
+          <h2 class="card-title">洞穴 / 林间生成器</h2>
+          <p class="card-desc">平滑有机岩壁与统一俯视树冠视角。洞穴自带地下暗河与发光晶簇；林间呈现阳光草地、林荫小径与乱石营地。</p>
+          <span class="card-cta">进入洞穴/林间工作台 →</span>
+        </div>
+      </a>
+
+      <a class="suite-card" href="./generators/dwelling/index.html">
+        <div class="card-preview">
+          <canvas id="prevDwelling" width="440" height="240"></canvas>
+          <span class="card-tag">室内建筑</span>
+        </div>
+        <div class="card-body">
+          <h2 class="card-title">住所生成器</h2>
+          <p class="card-desc">标准 1 格 = 5 尺比例，门厅直连外门与石板小路。客厅壁炉、厨房灶台、书房与卧室按建筑功能合理摆设。</p>
+          <span class="card-cta">进入住所工作台 →</span>
+        </div>
+      </a>
+
+      <a class="suite-card" href="./generators/city/index.html">
+        <div class="card-preview">
+          <canvas id="prevCity" width="440" height="240"></canvas>
+          <span class="card-tag">城镇沙盒</span>
+        </div>
+        <div class="card-body">
+          <h2 class="card-title">城市生成器</h2>
+          <p class="card-desc">顺应河流或海岸的有机城墙与城门塔楼，彩色斜坡瓦顶街区、中央广场喷泉与港口码头，自动防重叠区名标注。</p>
+          <span class="card-cta">进入城市工作台 →</span>
+        </div>
+      </a>
+
+      <a class="suite-card" href="./generators/village/index.html">
+        <div class="card-preview">
+          <canvas id="prevVillage" width="440" height="240"></canvas>
+          <span class="card-tag">乡野聚落</span>
+        </div>
+        <div class="card-body">
+          <h2 class="card-title">村庄生成器</h2>
+          <p class="card-desc">先修乡道再沿路落户（房屋绝不压路），配金黄麦田垄沟、俯视果树林、村口水井、溪流木桥与篱笆院落。</p>
+          <span class="card-cta">进入村庄工作台 →</span>
+        </div>
+      </a>
+
+      <a class="suite-card" href="./generators/coast/index.html">
+        <div class="card-preview">
+          <canvas id="prevCoast" width="440" height="240"></canvas>
+          <span class="card-tag">区域探索</span>
+        </div>
+        <div class="card-body">
+          <h2 class="card-title">海岸生成器</h2>
+          <p class="card-desc">分层深浅海水与浪花岸线、沙滩草原与山脊地形，带灯塔光束、沉船礁石、海蚀洞与渔村码头等探索据点。</p>
+          <span class="card-cta">进入海岸工作台 →</span>
+        </div>
+      </a>
+    </section>
+  </main>
+
+  <footer class="landing-footer">
+    中文 TTRPG 地图工作台 · 全部渲染与导出均在本地浏览器完成，零服务器上传 ·
+    <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener">粤ICP备2026120676号</a>
+  </footer>
+
+  <script src="./assets/vtt-engine.js?v=3"></script>
+  <script>
+    // Render crisp live painterly previews on the landing cards using VTTEngine
+    (function () {
+      const E = window.VTTEngine;
+
+      // 0. World map preview
+      (function () {
+        const c = document.getElementById('prevWorld');
+        if (!c) return;
+        const ctx = c.getContext('2d');
+        const rng = E.createRng('preview-world');
+        const noise = E.createNoise2D(rng);
+        const img = ctx.createImageData(440, 240);
+        const d = img.data;
+        for (let y = 0; y < 240; y++) {
+          for (let x = 0; x < 440; x++) {
+            const nx = x / 440, ny = y / 240;
+            const dx = (nx - 0.5) * 2.0, dy = (ny - 0.5) * 2.15;
+            const falloff = Math.min(1, Math.pow(dx * dx + dy * dy, 0.95) * 0.72);
+            const h = noise.fbm(nx * 4.2, ny * 2.8, 5) - falloff * 0.42 + 0.14;
+            let r, g, b;
+            if (h < 0.02) { r = 148; g = 176; b = 186; }
+            else if (h < 0.09) { r = 188; g = 206; b = 204; }
+            else if (h < 0.15) { r = 224; g = 212; b = 176; }
+            else if (h < 0.30) { r = 178; g = 192; b = 136; }
+            else if (h < 0.44) { r = 136; g = 158; b = 112; }
+            else if (h < 0.56) { r = 166; g = 148; b = 122; }
+            else { r = 240; g = 236; b = 226; }
+            const idx = (y * 440 + x) * 4;
+            d[idx] = r; d[idx + 1] = g; d[idx + 2] = b; d[idx + 3] = 255;
+          }
+        }
+        ctx.putImageData(img, 0, 0);
+        // Rhumb lines
+        ctx.save();
+        ctx.strokeStyle = 'rgba(70,60,44,0.16)';
+        ctx.lineWidth = 0.8;
+        for (let k = 0; k < 12; k++) {
+          const a = k * Math.PI / 6;
+          ctx.beginPath();
+          ctx.moveTo(64 + Math.cos(a) * 12, 64 + Math.sin(a) * 12);
+          ctx.lineTo(64 + Math.cos(a) * 90, 64 + Math.sin(a) * 90);
+          ctx.stroke();
+        }
+        ctx.beginPath(); ctx.arc(64, 64, 12, 0, Math.PI * 2); ctx.stroke();
+        // Dashed border
+        ctx.setLineDash([5, 4]);
+        ctx.strokeStyle = 'rgba(138,58,36,0.75)';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(212, 68); ctx.quadraticCurveTo(228, 118, 206, 174);
+        ctx.stroke();
+        ctx.restore();
+        // Frame
+        ctx.strokeStyle = 'rgba(86,68,40,0.85)';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(5, 5, 430, 230);
+        E.drawVignette(ctx, 440, 240, 0.30);
+      })();
+
+      // 1. Dungeon preview
+      (function () {
+        const c = document.getElementById('prevDungeon');
+        const ctx = c.getContext('2d');
+        const rng = E.createRng('preview-dungeon');
+        ctx.fillStyle = E.createRockWallPattern(ctx, rng, { rock: [24, 27, 35] });
+        ctx.fillRect(0, 0, 440, 240);
+        const stone = E.createStoneFloorPattern(ctx, rng, { stone: [82, 86, 98], mortar: '#252830' });
+        const rooms = [
+          { x: 38, y: 40, w: 120, h: 92 },
+          { x: 205, y: 34, w: 185, h: 112 },
+          { x: 96, y: 158, w: 148, h: 58 }
+        ];
+        // Corridors
+        ctx.fillStyle = stone;
+        ctx.fillRect(156, 74, 52, 26);
+        ctx.fillRect(148, 130, 26, 30);
+        ctx.fillRect(240, 144, 28, 38);
+        ctx.fillRect(240, 170, 62, 24);
+        rooms.forEach((r) => {
+          ctx.fillStyle = stone;
+          ctx.fillRect(r.x, r.y, r.w, r.h);
+          ctx.strokeStyle = '#12141a';
+          ctx.lineWidth = 4;
+          ctx.strokeRect(r.x, r.y, r.w, r.h);
+        });
+        E.drawVTTGrid(ctx, 440, 240, 24, 'subtle');
+        E.drawTorchLight(ctx, 98, 86, 85, '255, 174, 78', 0.45);
+        E.drawTorchLight(ctx, 298, 90, 110, '255, 166, 72', 0.48);
+        E.drawVignette(ctx, 440, 240, 0.45);
+      })();
+
+      // 2. Cave / Glade preview
+      (function () {
+        const c = document.getElementById('prevCave');
+        const ctx = c.getContext('2d');
+        const rng = E.createRng('preview-cave');
+        ctx.fillStyle = E.createGrassPattern(ctx, rng, [72, 110, 56]);
+        ctx.fillRect(0, 0, 440, 240);
+        // Dirt clearing & path
+        const clearing = E.createOrganicBlob(220, 125, 118, 72, rng, 18, 0.18);
+        ctx.fillStyle = E.createDirtPattern(ctx, rng, [136, 118, 88]);
+        E.tracePolygon(ctx, clearing, true);
+        ctx.fill();
+        // Water pool
+        const pool = E.createOrganicBlob(275, 138, 42, 26, rng, 16, 0.2);
+        ctx.fillStyle = '#2e7d8f';
+        E.tracePolygon(ctx, pool, true);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(180,235,245,0.45)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        // Perimeter trees
+        const trees = [
+          [40, 35, 34], [105, 25, 30], [180, 18, 28], [340, 28, 34], [405, 50, 36],
+          [32, 125, 36], [52, 205, 34], [135, 222, 30], [385, 195, 36], [412, 130, 32]
+        ];
+        trees.forEach(([tx, ty, tr]) => E.drawPainterlyTree(ctx, rng, tx, ty, tr, rng.chance(0.4) ? 'pine' : 'oak'));
+        E.drawBoulder(ctx, rng, 168, 108, 14);
+        E.drawTorchLight(ctx, 202, 128, 65, '255, 188, 92', 0.4);
+        E.drawVignette(ctx, 440, 240, 0.35);
+      })();
+
+      // 3. Dwelling preview
+      (function () {
+        const c = document.getElementById('prevDwelling');
+        const ctx = c.getContext('2d');
+        const rng = E.createRng('preview-dwelling');
+        ctx.fillStyle = E.createGrassPattern(ctx, rng, [78, 114, 62]);
+        ctx.fillRect(0, 0, 440, 240);
+        // Stone path
+        ctx.fillStyle = '#8b8a84';
+        ctx.fillRect(198, 186, 44, 54);
+        // House shadow & floor
+        ctx.fillStyle = 'rgba(0,0,0,0.35)';
+        ctx.fillRect(88, 42, 272, 152);
+        ctx.fillStyle = E.createWoodFloorPattern(ctx, rng, [146, 108, 72]);
+        ctx.fillRect(82, 36, 272, 152);
+        // Rug
+        ctx.fillStyle = '#7e2d2b';
+        ctx.fillRect(184, 72, 86, 56);
+        ctx.strokeStyle = '#d9b56c';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(188, 76, 78, 48);
+        // Walls
+        ctx.strokeStyle = '#332820';
+        ctx.lineWidth = 7;
+        ctx.strokeRect(82, 36, 272, 152);
+        ctx.beginPath();
+        ctx.moveTo(164, 36);
+        ctx.lineTo(164, 188);
+        ctx.moveTo(286, 36);
+        ctx.lineTo(286, 188);
+        ctx.stroke();
+        E.drawPainterlyTree(ctx, rng, 34, 64, 28, 'oak');
+        E.drawPainterlyTree(ctx, rng, 404, 178, 30, 'oak');
+        E.drawTorchLight(ctx, 227, 100, 90, '255, 195, 110', 0.32);
+        E.drawVignette(ctx, 440, 240, 0.32);
+      })();
+
+      // 4. City preview
+      (function () {
+        const c = document.getElementById('prevCity');
+        const ctx = c.getContext('2d');
+        const rng = E.createRng('preview-city');
+        ctx.fillStyle = E.createGrassPattern(ctx, rng, [84, 116, 68]);
+        ctx.fillRect(0, 0, 440, 240);
+        // River
+        ctx.strokeStyle = '#2b6a88';
+        ctx.lineWidth = 44;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-20, 210);
+        ctx.bezierCurveTo(140, 170, 290, 220, 460, 150);
+        ctx.stroke();
+        // Cobble town center
+        ctx.fillStyle = '#b9ad94';
+        ctx.beginPath();
+        ctx.arc(215, 110, 95, 0, Math.PI * 2);
+        ctx.fill();
+        const roofColors = [
+          { highlight: '#c0654a', shaded: '#843f2c', ridge: '#4a2116' },
+          { highlight: '#6a8098', shaded: '#47596d', ridge: '#25303c' },
+          { highlight: '#c99753', shaded: '#916832', ridge: '#4d3619' }
+        ];
+        for (let i = 0; i < 28; i++) {
+          const a = rng() * Math.PI * 2;
+          const d = rng.range(24, 84);
+          const bx = 215 + Math.cos(a) * d;
+          const by = 110 + Math.sin(a) * d * 0.78;
+          E.drawPitchedRoof(ctx, bx, by, rng.range(18, 30), rng.range(12, 20), a, rng.pick(roofColors));
+        }
+        E.drawVignette(ctx, 440, 240, 0.35);
+      })();
+
+      // 5. Village preview
+      (function () {
+        const c = document.getElementById('prevVillage');
+        const ctx = c.getContext('2d');
+        const rng = E.createRng('preview-village');
+        ctx.fillStyle = E.createGrassPattern(ctx, rng, [92, 128, 68]);
+        ctx.fillRect(0, 0, 440, 240);
+        // Crop field
+        ctx.fillStyle = '#c5a858';
+        ctx.fillRect(28, 28, 120, 76);
+        ctx.strokeStyle = 'rgba(110,82,28,0.35)';
+        for (let y = 34; y < 102; y += 7) {
+          ctx.beginPath();
+          ctx.moveTo(32, y);
+          ctx.lineTo(144, y);
+          ctx.stroke();
+        }
+        // Winding dirt road
+        ctx.strokeStyle = '#b69c74';
+        ctx.lineWidth = 18;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(0, 145);
+        ctx.bezierCurveTo(140, 120, 270, 165, 440, 110);
+        ctx.stroke();
+        // Cottages alongside road
+        const houses = [[185, 92, 34, 22, -0.15], [255, 102, 36, 22, 0.12], [210, 178, 34, 22, 0.08], [322, 162, 32, 20, -0.2]];
+        houses.forEach(([x, y, w, h, a]) =>
+          E.drawPitchedRoof(ctx, x, y, w, h, a, { highlight: '#b87b4c', shaded: '#7d4f2c', ridge: '#422814', chimney: true })
+        );
+        E.drawPainterlyTree(ctx, rng, 376, 52, 24, 'orchard');
+        E.drawPainterlyTree(ctx, rng, 408, 72, 22, 'orchard');
+        E.drawPainterlyTree(ctx, rng, 72, 198, 28, 'oak');
+        E.drawVignette(ctx, 440, 240, 0.32);
+      })();
+
+      // 6. Coast preview
+      (function () {
+        const c = document.getElementById('prevCoast');
+        const ctx = c.getContext('2d');
+        const rng = E.createRng('preview-coast');
+        const noise = E.createNoise2D(rng);
+        const img = ctx.createImageData(440, 240);
+        const d = img.data;
+        for (let y = 0; y < 240; y++) {
+          for (let x = 0; x < 440; x++) {
+            const nx = x / 440;
+            const ny = y / 240;
+            const h = noise.fbm(nx * 3.5, ny * 2.4, 4) + (nx - 0.48) * 0.72;
+            let r, g, b;
+            if (h < 0.36) { r = 24; g = 62; b = 96; }
+            else if (h < 0.45) { r = 42; g = 104; b = 136; }
+            else if (h < 0.485) { r = 188; g = 224; b = 228; }
+            else if (h < 0.53) { r = 212; g = 192; b = 144; }
+            else if (h < 0.7) { r = 98; g = 136; b = 78; }
+            else { r = 128; g = 124; b = 114; }
+            const idx = (y * 440 + x) * 4;
+            d[idx] = r; d[idx + 1] = g; d[idx + 2] = b; d[idx + 3] = 255;
+          }
+        }
+        ctx.putImageData(img, 0, 0);
+        E.drawPainterlyTree(ctx, rng, 320, 92, 18, 'pine');
+        E.drawPainterlyTree(ctx, rng, 344, 112, 16, 'pine');
+        E.drawPainterlyTree(ctx, rng, 302, 144, 17, 'oak');
+        E.drawVignette(ctx, 440, 240, 0.35);
+      })();
+    })();
+  </script>
+</body>
+</html>

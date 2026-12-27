@@ -14,14 +14,15 @@ const TITLES=[
   ['可汗','可敦'],['亲王','王妃'],['大统领',''],['教宗',''],
   ['领主','女领主'],['酋长','女酋长'],['摄政王','摄政太后']
 ];
+const one=(r,arr)=>arr[Math.floor(r()*arr.length)];
 const NICK_PATTERNS=[
-  (r,p)=>pick(r,p,'','')+'之'+pick(r,p,'',''),
-  (r,p)=>pick(r,p,'','')+'的'+pick(r,p,'',''),
-  (r,p)=>pick(r,p,'','')+'者',
-  (r,p)=>'永'+pick(r,p,'','')+'的'+pick(r,p,'',''),
-  (r,p)=>pick(r,p,'','')+'的守护者',
-  (r,p)=>pick(r,p,'','')+'的主人',
-  (r,p)=>pick(r,p,'','')+'上的'+pick(r,p,'',''),
+  (r,A,B)=>one(r,A)+'之'+one(r,B),
+  (r,A,B)=>one(r,A)+'的'+one(r,B),
+  (r,A,B)=>'守护'+one(r,B)+'者',
+  (r,A,B)=>'永'+one(r,A)+'的'+one(r,B),
+  (r,A,B)=>one(r,B)+'的守护者',
+  (r,A,B)=>one(r,B)+'的主人',
+  (r,A,B)=>one(r,A)+one(r,B)+'之主',
 ];
 const NICK_A=['燃烧','冰霜','雷霆','暗影','黎明','黄昏','星辰','月光',
   '风暴','深渊','黄金','白银','钢铁','翡翠','琥珀','水晶',
@@ -31,19 +32,42 @@ const NICK_B=['塔','王座','冠冕','火焰','旗帜','剑','盾','矛',
   '城堡','高塔','圣殿','要塞','荒野','海洋','山峰','深渊',
   '光芒','长夜','暴风','雷霆','星辰','命运','誓言','契约'];
 
-const EMBLEM_COLORS=['深蓝','暗红','翠绿','墨黑','银灰','金黄','紫罗兰','靛青','赭红','月白'];
-const EMBLEM_SHAPES=['盾形','菱形','圆形','十字形','三角形','八边形'];
+/* ---------- 程序化纹章规格（地图徽章与档案卡片共用） ---------- */
+const EMBLEM_BG=[
+  ['深蓝','#244062'],['暗红','#7a2320'],['翠绿','#24543c'],['墨黑','#26282b'],
+  ['紫罗兰','#4c2b63'],['靛青','#2b3b70'],['赭红','#803824'],['琥珀褐','#6c4620']
+];
+const EMBLEM_FG=[
+  ['金黄','#e2bd5f'],['月白','#ece9df'],['银灰','#cbd0d6'],['赤金','#dfa248']
+];
+const EMBLEM_SHAPES=['盾形','菱形','尖盾形','圆盾形'];
+const EMBLEM_DIVS=[
+  ['solid','纯色'],['pale','纵分'],['fess','横分'],['bend','斜分'],
+  ['chevron','人字纹'],['cross','十字'],['saltire','斜十字']
+];
 const EMBLEM_CHARGES=[
-  '一只展翅的雄鹰','一头咆哮的雄狮','一条盘绕的龙','一匹奔腾的骏马',
-  '一把交叉的剑与权杖','一株开花的树','一颗燃烧的星','一艘扬帆的船',
-  '一座三塔城堡','一轮弯月与星辰','一柄闪电','一条蜿蜒的蛇',
-  '一只握剑的手臂','一把竖琴','一顶王冠','一本翻开的书',
-  '两道交叉的闪电','一头站立的熊','一只飞行的天鹅','一棵橡树',
+  ['star','八芒星'],['crown','王冠'],['sword','利剑'],['sun','烈日'],
+  ['moon','新月'],['tower','高塔'],['tree','古树'],['diamond','菱钻']
 ];
 
-function pick(rnd,a,b,c){
-  const arr=rnd()<0.5?a:b;
-  return arr[Math.floor(rnd()*arr.length)];
+function emblemSpecFor(seed,nationId){
+  const rnd=makeRng(((seed||0)^0x51a7e9^((nationId|0)*2654435761))>>>0);
+  const bg=one(rnd,EMBLEM_BG);
+  const fg=one(rnd,EMBLEM_FG);
+  const shape=one(rnd,EMBLEM_SHAPES);
+  const divPair=one(rnd,EMBLEM_DIVS);
+  const chPair=one(rnd,EMBLEM_CHARGES);
+  const trimHex=fg[1];
+  const divText=divPair[0]==='solid'?'':`辅以${divPair[1]}，`;
+  return {
+    shape,
+    bgHex:bg[1],
+    fgHex:fg[1],
+    trimHex,
+    div:divPair[0],
+    charge:chPair[0],
+    desc:`${shape}，以${bg[0]}为底，${divText}中央绘${fg[0]}${chPair[1]}。`
+  };
 }
 
 /* 地势描述 */
@@ -190,11 +214,9 @@ function buildLore(G,N,cities,P,overrides){
   // 昵称
   const nick=R(rnd,NICK_PATTERNS,NICK_A,NICK_B);
 
-  // 纹章
-  const emblemColor=EMBLEM_COLORS[Math.floor(rnd()*EMBLEM_COLORS.length)];
-  const emblemShape=EMBLEM_SHAPES[Math.floor(rnd()*EMBLEM_SHAPES.length)];
-  const emblemCharge=EMBLEM_CHARGES[Math.floor(rnd()*EMBLEM_CHARGES.length)];
-  const emblem=`${emblemShape}，以${emblemColor}为底，上绘${emblemCharge}。`;
+  // 纹章（与地图上绘制的程序化国徽一致）
+  const emblemSpec=emblemSpecFor(P.seed,N.id);
+  const emblem=emblemSpec.desc;
 
   // 概述
   const tDesc=terrainDesc(G,N);
@@ -207,6 +229,7 @@ function buildLore(G,N,cities,P,overrides){
     ruler:rulerLine,
     nickname:nick,
     emblem,
+    emblemSpec,
     overview,
     capitalName:(cities.find(c=>c.region===N.id&&c.type==='capital')||{}).name||'—',
     area:areaStr(G,N),
@@ -284,7 +307,79 @@ function drawTerritoryOutline(cv,G,N){
   }
 }
 
-NS.lore={buildLore,drawTerritoryOutline};
+/* ---------- 奇观地标（POI）档案 ---------- */
+const POI_KIND_ZH={
+  volcano:'火山', ruin:'古遗迹', tower:'法师塔', temple:'神殿',
+  keep:'边塞要塞', mine:'矿脉', lighthouse:'灯塔', wreck:'沉船礁', lair:'巢穴'
+};
+const POI_DANGER=['低（LV 1–3）','中（LV 4–6）','较高（LV 7–9）','高（LV 10–13）','极高（LV 14+）'];
+const POI_LEGENDS={
+  volcano:['每隔百年便喷发一次，火山灰中夹杂着暗红晶屑。','地底深处传来锻锤般的轰鸣，相传有远古炉火未熄。'],
+  ruin:['石柱上刻着无人能识的古铭文，月圆夜会有微弱蓝光浮现。','曾是覆灭王朝的边郡，地下密道据传直通旧王陵。'],
+  tower:['高塔常年笼罩在薄雾中，偶有星界光束刺破云层。','最后一位塔主失踪前，留下了一本锁着三重咒印的星图。'],
+  temple:['祭坛至今仍散发着微温，朝圣者说在这里许愿会听见回音。','殿内壁画描绘着一场连史官都不愿提及的神战。'],
+  keep:['昔日守军的旗帜早已褪色，但城垛与弩台依旧完好。','扼守要道的石垒，暗哨地窖里还封存着陈年军械。'],
+  mine:['矿道深处挖出了带着脉动的奇异矿石，令矿工频频做噩梦。','富产赤铁与秘银，但最深层的竖井最近被下令封闭。'],
+  lighthouse:['塔顶绿焰无需添油便终年不灭，暴雨夜指引过无数迷航商船。','守塔人坚称在浓雾里看见过悬挂残破帆影的幽灵舰队。'],
+  wreck:['浅礁下横陈着三艘不同年代的沉船，涨潮时偶有钟声回荡。','传闻某艘沉没的贡船货舱里，至今仍封着一顶王冠。'],
+  lair:['周边商旅绕道而行，岩壁上留有巨大的爪痕与焦黑痕迹。','洞口常年飘散着硫磺与铁锈味，无人敢在入夜后靠近。']
+};
+const POI_HOOKS=[
+  '当地商队愿出高价雇人取回遗失在此的信物。',
+  '一位年轻学者正在寻找护卫，以便前去拓印古老铭文。',
+  '近期有目击者称此处聚集了一伙来历不明的黑袍人。',
+  '附近城镇流传着“谁能查清异象，领主便赐予爵位”的告示。',
+  '一名受伤的斥候带回了残破地图，箭头直指此处最深处。'
+];
+function buildPoiLore(G,poi,P,overrides){
+  const rnd=makeRng(((P.seed||0)^0x7e3a1^((poi.i||0)*2654435761))>>>0);
+  const N=(G.nations&&poi.region>=0&&G.nations.list)?G.nations.list[poi.region]:null;
+  const regionName=N?nameOf(N,overrides):'无主之地';
+  const kindLabel=POI_KIND_ZH[poi.kind]||'地标';
+  const dangerIdx=poi.kind==='lighthouse'?0:poi.kind==='keep'||poi.kind==='temple'?1:
+    poi.kind==='volcano'||poi.kind==='lair'?3+(rnd()<0.5?1:0):1+Math.floor(rnd()*3);
+  return {
+    name:poi.name,
+    kindLabel,
+    regionName,
+    danger:POI_DANGER[Math.min(POI_DANGER.length-1,dangerIdx)],
+    legend:one(rnd,POI_LEGENDS[poi.kind]||POI_LEGENDS.ruin),
+    hook:one(rnd,POI_HOOKS)
+  };
+}
+
+/* ---------- 城市档案 ---------- */
+const CITY_TYPE_ZH={capital:'首都',city:'要邑',port:'港城',town:'城镇'};
+const CITY_SPECS=['精酿麦酒与谷物','皮革、羊毛与战马','铜铁兵器与甲胄','海产盐腌与造船',
+  '草药、香料与染布','琉璃器皿与珠宝','木材、树脂与弓弩','古籍抄本与魔法耗材'];
+const CITY_HOOKS=[
+  '城内两大商会正为新税率暗中角力，亟需外乡人居中传话。',
+  '近来城门口张贴了重金悬赏，追缉一伙专劫夜行的窃贼。',
+  '酒馆里流传着郊外古井传来奇异歌声的怪谈。',
+  '一位老铁匠宣称找到了失传矿脉的线索，但缺少可靠的同行者。',
+  '城主即将举办盛大比武与集市，各路佣兵与旅人云集于此。'
+];
+function buildCityLore(G,city,P,overrides){
+  const rnd=makeRng(((P.seed||0)^0x3c91f^((city.i||0)*2654435761))>>>0);
+  const N=(G.nations&&city.region>=0&&G.nations.list)?G.nations.list[city.region]:null;
+  const regionName=N?nameOf(N,overrides):'无主之地';
+  const typeLabel=CITY_TYPE_ZH[city.type]||'城镇';
+  let popBase=city.type==='capital'?38000:city.type==='city'?14000:city.type==='port'?7500:2600;
+  popBase=Math.round(popBase*(0.65+rnd()*1.15)/100)*100;
+  const desc=city.coastal?'依海而建，港湾桅杆林立。':city.mouth?'踞守河口要冲，水陆商道交汇。':
+    city.choke?'扼守山地险关，易守难攻。':city.cross?'坐落驿道交汇处，商旅昼夜不息。':'街巷整洁，周边村落星罗棋布。';
+  return {
+    name:city.name,
+    typeLabel,
+    regionName,
+    population:`约 ${popBase.toLocaleString()} 人`,
+    specialty:one(rnd,CITY_SPECS),
+    overview:desc,
+    hook:one(rnd,CITY_HOOKS)
+  };
+}
+
+NS.lore={buildLore,drawTerritoryOutline,emblemSpecFor,buildPoiLore,buildCityLore};
 
 /* =========================================================
    海域档案：点击海洋/湖泊/河流时生成

@@ -107,19 +107,12 @@ function flowDirections(gw,gh,filled,elev,sea,wrap){
   return recv;
 }
 
-/* 流量累积 */
+/* 流量累积（O(n) 拓扑序） */
 function flowAccumulation(gw,gh,filled,recv,elev,sea,precip){
   const n=gw*gh;
   const acc=new Float32Array(n);
   for(let i=0;i<n;i++) acc[i]= elev[i]<sea ? 0 : 0.25+precip[i];
-  const order=new Int32Array(n);
-  for(let i=0;i<n;i++) order[i]=i;
-  order.sort((a,b)=>filled[b]-filled[a]);
-  for(let k=0;k<n;k++){
-    const i=order[k], r=recv[i];
-    if(r>=0) acc[r]+=acc[i];
-  }
-  return acc;
+  return C.topoAccumulate(n,recv,acc);
 }
 
 function smoothPolyline(pts,iter){
@@ -247,7 +240,7 @@ function floodplain(gw,gh,elev,sea,isRiver,acc,accMax,plain){
   return add;
 }
 
-/* 河谷雕刻 */
+/* 河谷雕刻（含沿岸微坡塑形） */
 function carveValleys(elev,gw,gh,sea,rivers,lakeMask){
   for(const r of rivers){
     let minE=Infinity;
@@ -257,6 +250,19 @@ function carveValleys(elev,gw,gh,sea,rivers,lakeMask){
       const i=y*gw+x;
       if(elev[i]<minE) minE=elev[i];
       else elev[i]=Math.max(sea+0.001, minE+0.0005);
+      const w=p[2]||0;
+      const bankDrop=0.006+0.018*w;
+      const target=elev[i];
+      for(let k=0;k<4;k++){
+        const nx=x+N4[k][0], ny=y+N4[k][1];
+        if(nx<0||ny<0||nx>=gw||ny>=gh)continue;
+        const j=ny*gw+nx;
+        if(elev[j]<=sea||(lakeMask&&lakeMask[j]))continue;
+        if(elev[j]>target){
+          const pulled=elev[j]+(target-elev[j])*Math.min(0.42,0.18+0.24*w)-bankDrop*0.1;
+          elev[j]=Math.max(sea+0.001,Math.min(elev[j],pulled));
+        }
+      }
     }
   }
 }
@@ -275,7 +281,7 @@ function build(T,CL,P){
   const acc=flowAccumulation(gw,gh,filled,recv,elev,sea,CL.precip);
   let accMax=0;
   for(let i=0;i<n;i++) if(acc[i]>accMax)accMax=acc[i];
-  const threshold=accMax*(0.055-0.038*(P.riverDensity==null?0.45:P.riverDensity));
+  const threshold=accMax*(0.042-0.030*(P.riverDensity==null?0.45:P.riverDensity));
   const riverRes=traceRivers(gw,gh,acc,recv,elev,sea,lakeRes.mask,threshold,wrap);
   const rip=riparianBoost(gw,gh,CL.precip,riverRes.isRiver,lakeRes.mask,elev,sea,
     Math.max(3,Math.round(gw*0.02)),0.16);

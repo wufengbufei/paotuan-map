@@ -87,7 +87,185 @@ function markMarker(ctx,x,y,size,icon,ink,paper){
   ctx.restore();
 }
 
-/* 标签布局 + 绘制 */
+/* ---------- 程序化纹章盾徽绘制 ---------- */
+function traceShield(ctx,w,h,shape){
+  const hw=w/2, hh=h/2;
+  ctx.beginPath();
+  if(shape==='菱形'){
+    ctx.moveTo(0,-hh); ctx.lineTo(hw,0); ctx.lineTo(0,hh); ctx.lineTo(-hw,0); ctx.closePath();
+  } else if(shape==='圆盾形'){
+    ctx.arc(0,0,Math.min(hw,hh),0,Math.PI*2);
+  } else if(shape==='尖盾形'){
+    ctx.moveTo(-hw,-hh*0.92); ctx.lineTo(hw,-hh*0.92);
+    ctx.quadraticCurveTo(hw,hh*0.35,0,hh);
+    ctx.quadraticCurveTo(-hw,hh*0.35,-hw,-hh*0.92);
+    ctx.closePath();
+  } else {
+    // 盾形
+    ctx.moveTo(-hw,-hh*0.95); ctx.lineTo(hw,-hh*0.95);
+    ctx.lineTo(hw,hh*0.1);
+    ctx.quadraticCurveTo(hw*0.82,hh*0.78,0,hh);
+    ctx.quadraticCurveTo(-hw*0.82,hh*0.78,-hw,hh*0.1);
+    ctx.closePath();
+  }
+}
+function drawEmblem(ctx,x,y,size,spec){
+  if(!spec) return;
+  const w=size*1.0, h=size*1.18;
+  ctx.save();
+  ctx.translate(x,y);
+  traceShield(ctx,w,h,spec.shape);
+  ctx.fillStyle=spec.bgHex||'#244062';
+  ctx.fill();
+  if(ctx.clip){
+    ctx.save();
+    traceShield(ctx,w,h,spec.shape);
+    ctx.clip();
+    ctx.fillStyle=spec.fgHex||'#e2bd5f';
+    const d=spec.div;
+    ctx.globalAlpha=0.28;
+    if(d==='pale') ctx.fillRect(0,-h,w,h*2);
+    else if(d==='fess') ctx.fillRect(-w,0,w*2,h);
+    else if(d==='bend'){
+      ctx.beginPath(); ctx.moveTo(-w,-h); ctx.lineTo(w*0.2,-h); ctx.lineTo(w,h); ctx.lineTo(-w*0.2,h); ctx.closePath(); ctx.fill();
+    } else if(d==='chevron'){
+      ctx.beginPath(); ctx.moveTo(-w,h*0.45); ctx.lineTo(0,-h*0.25); ctx.lineTo(w,h*0.45); ctx.lineTo(w,h); ctx.lineTo(-w,h); ctx.closePath(); ctx.fill();
+    } else if(d==='cross'){
+      ctx.fillRect(-w*0.12,-h,w*0.24,h*2);
+      ctx.fillRect(-w,-h*0.12,w*2,h*0.24);
+    } else if(d==='saltire'){
+      ctx.lineWidth=w*0.18; ctx.strokeStyle=spec.fgHex||'#e2bd5f';
+      ctx.beginPath(); ctx.moveTo(-w,-h); ctx.lineTo(w,h); ctx.moveTo(w,-h); ctx.lineTo(-w,h); ctx.stroke();
+    }
+    ctx.globalAlpha=1;
+    ctx.restore();
+  }
+  // 中央纹样
+  const cs=size*0.30;
+  ctx.fillStyle=spec.fgHex||'#e2bd5f';
+  ctx.strokeStyle=spec.fgHex||'#e2bd5f';
+  ctx.lineWidth=Math.max(0.8,size*0.06);
+  ctx.lineJoin='round'; ctx.lineCap='round';
+  const ch=spec.charge;
+  if(ch==='star'){
+    ctx.beginPath();
+    for(let k=0;k<16;k++){
+      const a=-Math.PI/2+k*Math.PI/8;
+      const rr=k%2===0?cs:cs*0.42;
+      if(k===0) ctx.moveTo(Math.cos(a)*rr,Math.sin(a)*rr);
+      else ctx.lineTo(Math.cos(a)*rr,Math.sin(a)*rr);
+    }
+    ctx.closePath(); ctx.fill();
+  } else if(ch==='crown'){
+    ctx.beginPath();
+    ctx.moveTo(-cs*0.9,cs*0.55); ctx.lineTo(-cs*0.95,-cs*0.4);
+    ctx.lineTo(-cs*0.35,cs*0.05); ctx.lineTo(0,-cs*0.65);
+    ctx.lineTo(cs*0.35,cs*0.05); ctx.lineTo(cs*0.95,-cs*0.4);
+    ctx.lineTo(cs*0.9,cs*0.55); ctx.closePath(); ctx.fill();
+  } else if(ch==='sword'){
+    ctx.beginPath();
+    ctx.moveTo(0,-cs*1.0); ctx.lineTo(cs*0.18,cs*0.3); ctx.lineTo(-cs*0.18,cs*0.3); ctx.closePath(); ctx.fill();
+    ctx.fillRect(-cs*0.55,cs*0.26,cs*1.1,cs*0.16);
+    ctx.fillRect(-cs*0.1,cs*0.42,cs*0.2,cs*0.45);
+  } else if(ch==='sun'){
+    ctx.beginPath(); ctx.arc(0,0,cs*0.45,0,Math.PI*2); ctx.fill();
+    for(let k=0;k<8;k++){
+      const a=k*Math.PI/4;
+      ctx.beginPath(); ctx.moveTo(Math.cos(a)*cs*0.6,Math.sin(a)*cs*0.6);
+      ctx.lineTo(Math.cos(a)*cs*0.98,Math.sin(a)*cs*0.98); ctx.stroke();
+    }
+  } else if(ch==='moon'){
+    ctx.beginPath(); ctx.arc(-cs*0.1,0,cs*0.72,0.5,Math.PI*2-0.5);
+    ctx.quadraticCurveTo(-cs*0.15,0,Math.cos(0.5)*cs*0.72-cs*0.1,Math.sin(0.5)*cs*0.72);
+    ctx.closePath(); ctx.fill();
+  } else if(ch==='tower'){
+    ctx.fillRect(-cs*0.42,-cs*0.4,cs*0.84,cs*1.1);
+    ctx.fillRect(-cs*0.52,-cs*0.75,cs*0.26,cs*0.38);
+    ctx.fillRect(-cs*0.13,-cs*0.75,cs*0.26,cs*0.38);
+    ctx.fillRect(cs*0.26,-cs*0.75,cs*0.26,cs*0.38);
+  } else if(ch==='tree'){
+    ctx.fillRect(-cs*0.12,cs*0.15,cs*0.24,cs*0.65);
+    ctx.beginPath(); ctx.arc(0,-cs*0.22,cs*0.6,0,Math.PI*2); ctx.fill();
+  } else {
+    ctx.beginPath(); ctx.moveTo(0,-cs*0.88); ctx.lineTo(cs*0.68,0); ctx.lineTo(0,cs*0.88); ctx.lineTo(-cs*0.68,0); ctx.closePath(); ctx.fill();
+  }
+  // 金属镶边
+  traceShield(ctx,w,h,spec.shape);
+  ctx.strokeStyle=spec.trimHex||'#e2bd5f';
+  ctx.lineWidth=Math.max(1.0,size*0.08);
+  ctx.stroke();
+  ctx.restore();
+}
+
+/* ---------- 9 类奇观地标矢量图标 ---------- */
+function poiMarker(ctx,x,y,size,kind,ink,paper,accent){
+  ctx.save();
+  ctx.translate(x,y);
+  const s=size;
+  ctx.strokeStyle=ink; ctx.fillStyle=paper;
+  ctx.lineWidth=Math.max(0.7,s*0.13); ctx.lineJoin='round'; ctx.lineCap='round';
+  if(kind==='volcano'){
+    ctx.beginPath(); ctx.moveTo(-s*0.85,s*0.55); ctx.lineTo(-s*0.25,-s*0.35);
+    ctx.lineTo(s*0.25,-s*0.35); ctx.lineTo(s*0.85,s*0.55); ctx.closePath();
+    ctx.fillStyle='#5c3a2c'; ctx.fill(); ctx.stroke();
+    ctx.fillStyle='#d8522e';
+    ctx.beginPath(); ctx.ellipse?ctx.ellipse(0,-s*0.35,s*0.24,s*0.1,0,0,Math.PI*2):ctx.arc(0,-s*0.35,s*0.18,0,Math.PI*2); ctx.fill();
+    ctx.strokeStyle='rgba(90,70,60,.7)';
+    ctx.beginPath(); ctx.moveTo(0,-s*0.5); ctx.quadraticCurveTo(s*0.2,-s*0.85,s*0.5,-s*0.9); ctx.stroke();
+  } else if(kind==='ruin'){
+    ctx.fillStyle=paper;
+    ctx.fillRect(-s*0.65,s*0.35,s*1.3,s*0.2); ctx.strokeRect(-s*0.65,s*0.35,s*1.3,s*0.2);
+    ctx.fillRect(-s*0.5,-s*0.45,s*0.22,s*0.8); ctx.strokeRect(-s*0.5,-s*0.45,s*0.22,s*0.8);
+    ctx.fillRect(-s*0.1,-s*0.2,s*0.22,s*0.55); ctx.strokeRect(-s*0.1,-s*0.2,s*0.22,s*0.55);
+    ctx.fillRect(s*0.3,-s*0.55,s*0.22,s*0.9); ctx.strokeRect(s*0.3,-s*0.55,s*0.22,s*0.9);
+  } else if(kind==='tower'){
+    ctx.beginPath(); ctx.moveTo(-s*0.32,s*0.6); ctx.lineTo(-s*0.22,-s*0.25);
+    ctx.lineTo(0,-s*0.85); ctx.lineTo(s*0.22,-s*0.25); ctx.lineTo(s*0.32,s*0.6);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle=accent;
+    ctx.beginPath(); ctx.arc(0,-s*0.88,s*0.16,0,Math.PI*2); ctx.fill();
+  } else if(kind==='temple'){
+    ctx.beginPath(); ctx.moveTo(-s*0.72,-s*0.15); ctx.lineTo(0,-s*0.75); ctx.lineTo(s*0.72,-s*0.15);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillRect(-s*0.55,-s*0.15,s*1.1,s*0.68); ctx.strokeRect(-s*0.55,-s*0.15,s*1.1,s*0.68);
+    ctx.beginPath(); ctx.moveTo(-s*0.2,-s*0.15); ctx.lineTo(-s*0.2,s*0.53);
+    ctx.moveTo(s*0.2,-s*0.15); ctx.lineTo(s*0.2,s*0.53); ctx.stroke();
+  } else if(kind==='keep'){
+    ctx.fillRect(-s*0.55,-s*0.25,s*1.1,s*0.8); ctx.strokeRect(-s*0.55,-s*0.25,s*1.1,s*0.8);
+    ctx.fillRect(-s*0.55,-s*0.58,s*0.26,s*0.33); ctx.strokeRect(-s*0.55,-s*0.58,s*0.26,s*0.33);
+    ctx.fillRect(-s*0.13,-s*0.58,s*0.26,s*0.33); ctx.strokeRect(-s*0.13,-s*0.58,s*0.26,s*0.33);
+    ctx.fillRect(s*0.29,-s*0.58,s*0.26,s*0.33); ctx.strokeRect(s*0.29,-s*0.58,s*0.26,s*0.33);
+  } else if(kind==='mine'){
+    ctx.beginPath(); ctx.moveTo(-s*0.65,s*0.55); ctx.quadraticCurveTo(0,-s*0.85,s*0.65,s*0.55); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle=ink;
+    ctx.beginPath(); ctx.moveTo(-s*0.28,s*0.55); ctx.quadraticCurveTo(0,-s*0.15,s*0.28,s*0.55); ctx.closePath(); ctx.fill();
+  } else if(kind==='lighthouse'){
+    ctx.beginPath(); ctx.moveTo(-s*0.32,s*0.62); ctx.lineTo(-s*0.16,-s*0.5);
+    ctx.lineTo(s*0.16,-s*0.5); ctx.lineTo(s*0.32,s*0.62); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle='#c43c2c';
+    ctx.fillRect(-s*0.22,-s*0.12,s*0.44,s*0.26);
+    ctx.fillStyle='#f4d464';
+    ctx.beginPath(); ctx.arc(0,-s*0.58,s*0.18,0,Math.PI*2); ctx.fill(); ctx.stroke();
+  } else if(kind==='wreck'){
+    ctx.beginPath(); ctx.moveTo(-s*0.7,s*0.28); ctx.lineTo(s*0.65,s*0.02);
+    ctx.lineTo(s*0.45,s*0.48); ctx.lineTo(-s*0.55,s*0.52); ctx.closePath();
+    ctx.fillStyle='#6b5038'; ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-s*0.05,s*0.15); ctx.lineTo(s*0.22,-s*0.68);
+    ctx.moveTo(s*0.12,-s*0.45); ctx.lineTo(-s*0.35,-s*0.15); ctx.stroke();
+  } else {
+    // lair
+    ctx.beginPath(); ctx.arc(0,s*0.05,s*0.58,Math.PI,0);
+    ctx.lineTo(s*0.58,s*0.52); ctx.lineTo(-s*0.58,s*0.52); ctx.closePath();
+    ctx.fillStyle='#3c2c2c'; ctx.fill(); ctx.stroke();
+    ctx.fillStyle='#d85a30';
+    ctx.beginPath(); ctx.arc(-s*0.2,s*0.05,s*0.10,0,Math.PI*2); ctx.arc(s*0.2,s*0.05,s*0.10,0,Math.PI*2); ctx.fill();
+  }
+  ctx.restore();
+}
+
+/* 标签布局 + 绘制（支持地理标签旋转与锚点 4 向避让） */
 function layoutLabels(ctx,cw,ch,G,P,ST){
   const unit=cw/1000;
   const baseFont=11*unit*(P.labelScale==null?1:P.labelScale);
@@ -106,15 +284,38 @@ function layoutLabels(ctx,cw,ch,G,P,ST){
     ctx.font=font;
     const tw=ctx.measureText(L.text).width;
     const spread=L.spread?size*0.35:0;
-    const w=tw+spread*(L.text.length-1);
-    // 锚点类标签（城市）向上偏移避免压住符号
-    const yOff=L.anchor?-size*1.1:0;
-    const rect={x:x-w/2-2,y:y+yOff-size*0.8-2,w:w+4,h:size*1.2+4};
-    // 出框检查
-    if(rect.x<2||rect.y<2||rect.x+rect.w>cw-2||rect.y+rect.h>ch-2) continue;
-    if(occ.hit(rect)) continue;
-    occ.add(rect);
-    placed.push({L,x,y:y+yOff,size,font,isWater,spread});
+    const w=tw+spread*Math.max(0,L.text.length-1);
+    const h=size*1.2;
+    const angle=(!L.anchor&&L.angle)?L.angle:0;
+
+    let candidates;
+    if(L.anchor){
+      // 城市/地标标签：依次尝试 上 / 下 / 右 / 左
+      const pad=size*0.75;
+      candidates=[
+        {px:x, py:y-size*1.05, align:'center'},
+        {px:x, py:y+size*1.05, align:'center'},
+        {px:x+w/2+pad, py:y, align:'center'},
+        {px:x-w/2-pad, py:y, align:'center'}
+      ];
+    } else {
+      candidates=[{px:x, py:y, align:'center'}];
+    }
+
+    const ca=Math.abs(Math.cos(angle)), sa=Math.abs(Math.sin(angle));
+    const bw=angle?(w*ca+h*sa):w;
+    const bh=angle?(w*sa+h*ca):h;
+
+    let chosen=null, chosenRect=null;
+    for(const cand of candidates){
+      const rect={x:cand.px-bw/2-2,y:cand.py-bh/2-2,w:bw+4,h:bh+4};
+      if(rect.x<2||rect.y<2||rect.x+rect.w>cw-2||rect.y+rect.h>ch-2) continue;
+      if(occ.hit(rect)) continue;
+      chosen=cand; chosenRect=rect; break;
+    }
+    if(!chosen) continue;
+    occ.add(chosenRect);
+    placed.push({L,x:chosen.px,y:chosen.py,size,font,isWater,spread,angle});
   }
   return placed;
 }
@@ -123,47 +324,88 @@ function drawLabels(ctx,cw,ch,G,P,ST){
   if(!P.features.labels) return;
   const placed=layoutLabels(ctx,cw,ch,G,P,ST);
   const TS=ST.textStyle;
+  const sx=cw/G.gw, sy=ch/G.gh;
   ctx.textAlign='center'; ctx.textBaseline='middle';
   for(const p of placed){
     ctx.font=p.font;
-    const fill=p.isWater?(TS.water||TS.fill):TS.fill;
-    const halo=p.isWater?(TS.waterHalo||TS.halo):TS.halo;
-    ctx.lineWidth=Math.max(1.5,p.size*0.16);
+    let isWater=p.isWater;
+    // 全彩样式：若非水域标签落点在海面上（如海峡/小岛旁），自动切为亮字暗描边
+    if(!isWater&&ST.id==='realistic'){
+      const e1=C.sampleBilinear(G.elev,G.gw,G.gh,p.L.x,p.L.y);
+      const e2=C.sampleBilinear(G.elev,G.gw,G.gh,p.x/sx,p.y/sy);
+      if(e1<G.sea||e2<G.sea) isWater=true;
+    }
+    const fill=isWater?(TS.water||TS.fill):TS.fill;
+    const halo=isWater?(TS.waterHalo||TS.halo):TS.halo;
+    ctx.lineWidth=Math.max(2.4,p.size*0.22);
     ctx.strokeStyle=halo;
     ctx.lineJoin='round';
+    ctx.save();
+    ctx.translate(p.x,p.y);
+    if(p.angle) ctx.rotate(p.angle);
     if(p.spread>0){
       // 逐字拉开
-      let cx=p.x-(ctx.measureText(p.L.text).width+p.spread*(p.L.text.length-1))/2;
+      let cx=-(ctx.measureText(p.L.text).width+p.spread*(p.L.text.length-1))/2;
       ctx.textAlign='left';
       for(const chr of p.L.text){
-        ctx.strokeText(chr,cx,p.y);
-        ctx.fillStyle=fill; ctx.fillText(chr,cx,p.y);
+        ctx.strokeText(chr,cx,0);
+        ctx.fillStyle=fill; ctx.fillText(chr,cx,0);
         cx+=ctx.measureText(chr).width+p.spread;
       }
       ctx.textAlign='center';
     } else {
-      ctx.strokeText(p.L.text,p.x,p.y);
+      ctx.strokeText(p.L.text,0,0);
       ctx.fillStyle=fill;
-      ctx.fillText(p.L.text,p.x,p.y);
+      ctx.fillText(p.L.text,0,0);
     }
+    ctx.restore();
   }
 }
 
-/* 城市符号绘制 */
+/* 城市符号、奇观地标与国徽绘制 */
 function drawCities(ctx,cw,ch,G,P,ST){
-  if(!P.features.cities) return;
   const sx=cw/G.gw, sy=ch/G.gh, unit=cw/1000;
   const ink=ST.ink;
   const N=G.nations;
-  for(const c of (G.cities||[])){
-    const x=c.x*sx, y=c.y*sy;
-    const natCol=N&&c.region>=0&&N.list[c.region]
-      ?SY.hex(R.hslToRgb(N.list[c.region].hue/360,0.55,0.42))
-      :ST.frame.accent;
-    const s=unit*(c.type==='capital'?5.5:c.type==='city'?4:c.type==='port'?3.6:3);
-    cityMarker(ctx,x,y,s,c.type==='port'?'port':c.type,natCol,'rgba(240,235,220,.9)');
+  if(P.features.cities){
+    for(const c of (G.cities||[])){
+      const x=c.x*sx, y=c.y*sy;
+      let natCol, edgeCol;
+      if(ST.id==='blank'){
+        natCol='#ffffff'; edgeCol='#000000';
+      } else if(ST.id==='sumi'&&c.type==='capital'){
+        natCol='#a83226'; edgeCol='rgba(244,240,228,.95)';
+      } else {
+        natCol=N&&c.region>=0&&N.list[c.region]
+          ?SY.hex(R.hslToRgb(N.list[c.region].hue/360,0.55,0.42))
+          :ST.frame.accent;
+        edgeCol='rgba(240,235,220,.92)';
+      }
+      const s=unit*(c.type==='capital'?5.6:c.type==='city'?4:c.type==='port'?3.6:3);
+      cityMarker(ctx,x,y,s,c.type==='port'?'port':c.type,natCol,edgeCol);
+    }
+    // 国徽：绘制在首都旁
+    if(P.features.emblems!==false&&N&&N.list&&NS.lore&&NS.lore.emblemSpecFor&&!ctx.isSVG){
+      const eSize=unit*10.5;
+      for(const nItem of N.list){
+        if(nItem.cells<12) continue;
+        const cap=(G.cities||[]).find(c=>c.region===nItem.id&&c.type==='capital');
+        if(!cap) continue;
+        const spec=NS.lore.emblemSpecFor(P.seed,nItem.id);
+        drawEmblem(ctx,cap.x*sx+eSize*1.02,cap.y*sy+eSize*0.2,eSize,spec);
+      }
+    }
   }
-  // 地标
+  // 奇观地标（POI）
+  if(P.features.pois!==false&&(G.pois||[]).length){
+    const pSize=unit*4.8;
+    const pPaper=SY.hex(ST.paper);
+    const pAcc=ST.frame.accent;
+    for(const po of G.pois){
+      poiMarker(ctx,po.x*sx,po.y*sy,pSize,po.kind,ink,pPaper,pAcc);
+    }
+  }
+  // 手动地标
   for(const m of (G.marks||[])){
     const x=m.x*sx, y=m.y*sy;
     markMarker(ctx,x,y,unit*4,m.icon,ink,SY.hex(ST.paper));
@@ -248,32 +490,59 @@ function drawScaleBar(ctx,cw,ch,G,P,ST){
   ctx.restore();
 }
 
-/* 装饰边框 */
+/* 经典图集分度装饰边框 */
 function drawFrame(ctx,cw,ch,G,P,ST){
   if(!P.features.frame)return;
   const unit=cw/1000;
   const ink=ST.frame.color, acc=ST.frame.accent;
-  const m=10*unit;
+  const m=7*unit, band=4.5*unit, m2=m+band;
+  const darkCol=SY.rgba(R.hexToRgb(ink),0.88);
+  const lightCol=SY.rgba(ST.paper,0.82);
   ctx.save();
-  ctx.strokeStyle=SY.rgba(R.hexToRgb(ink),0.9);
-  ctx.lineWidth=Math.max(1,unit*1.1);
+  // 黑白交替分度带（对齐经纬 12×6 分格）
+  const nLon=12, nLat=6;
+  const innerW=cw-2*m2, innerH=ch-2*m2;
+  for(let k=0;k<nLon;k++){
+    const x0=m2+innerW*k/nLon, w=innerW/nLon;
+    ctx.fillStyle=(k%2===0)?darkCol:lightCol;
+    ctx.fillRect(x0,m,w,band);
+    ctx.fillStyle=(k%2===1)?darkCol:lightCol;
+    ctx.fillRect(x0,ch-m2,w,band);
+  }
+  for(let k=0;k<nLat;k++){
+    const y0=m2+innerH*k/nLat, h=innerH/nLat;
+    ctx.fillStyle=(k%2===0)?darkCol:lightCol;
+    ctx.fillRect(m,y0,band,h);
+    ctx.fillStyle=(k%2===1)?darkCol:lightCol;
+    ctx.fillRect(cw-m2,y0,band,h);
+  }
+  // 四角徽块
+  ctx.fillStyle=SY.rgba(R.hexToRgb(acc),0.90);
+  ctx.fillRect(m,m,band,band); ctx.fillRect(cw-m2,m,band,band);
+  ctx.fillRect(m,ch-m2,band,band); ctx.fillRect(cw-m2,ch-m2,band,band);
+
+  // 外框线 + 内框线 + 细装饰线
+  ctx.strokeStyle=darkCol;
+  ctx.lineWidth=Math.max(1.0,unit*1.05);
   ctx.strokeRect(m,m,cw-2*m,ch-2*m);
-  ctx.lineWidth=Math.max(0.5,unit*0.45);
-  const m2=m+4*unit;
+  ctx.lineWidth=Math.max(0.7,unit*0.75);
   ctx.strokeRect(m2,m2,cw-2*m2,ch-2*m2);
-  // 四角装饰
+  ctx.lineWidth=Math.max(0.4,unit*0.42);
+  const m3=m2+2.6*unit;
+  ctx.strokeRect(m3,m3,cw-2*m3,ch-2*m3);
+
+  // 四角花饰
   const cs=12*unit;
-  ctx.strokeStyle=SY.rgba(R.hexToRgb(acc),0.9);
-  ctx.lineWidth=Math.max(0.8,unit*0.9);
-  for(const [cx,cy,dx,dy] of [[m,m,1,1],[cw-m,m,-1,1],[m,ch-m,1,-1],[cw-m,ch-m,-1,-1]]){
+  ctx.strokeStyle=SY.rgba(R.hexToRgb(acc),0.92);
+  ctx.lineWidth=Math.max(0.8,unit*0.85);
+  for(const [cx,cy,dx,dy] of [[m3,m3,1,1],[cw-m3,m3,-1,1],[m3,ch-m3,1,-1],[cw-m3,ch-m3,-1,-1]]){
     ctx.beginPath();
     ctx.moveTo(cx+dx*cs,cy);
     ctx.quadraticCurveTo(cx,cy,cx,cy+dy*cs);
     ctx.stroke();
     ctx.beginPath();
-    ctx.moveTo(cx+dx*cs*0.55,cy);
-    ctx.quadraticCurveTo(cx,cy,cx,cy+dy*cs*0.55);
-    ctx.stroke();
+    ctx.arc(cx+dx*2.4*unit,cy+dy*2.4*unit,1.4*unit,0,Math.PI*2);
+    ctx.fillStyle=SY.rgba(R.hexToRgb(acc),0.92); ctx.fill();
   }
   ctx.restore();
 }
@@ -326,5 +595,5 @@ function draw(ctx,cw,ch,G,P,ST,opt){
 }
 
 NS.decor={draw,drawLabels,drawCompass,drawScaleBar,drawFrame,drawTitle,
-          cityMarker,markMarker,layoutLabels,Occupancy};
+          cityMarker,markMarker,poiMarker,drawEmblem,layoutLabels,Occupancy};
 })(typeof self!=='undefined'?self:this);
