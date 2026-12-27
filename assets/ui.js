@@ -205,7 +205,90 @@
       });
     }
 
-    // 8. Export Buttons
+    function showToast(msg) {
+      let t = document.getElementById('toast');
+      if (!t) {
+        t = document.createElement('div');
+        t.id = 'toast';
+        t.className = 'toast';
+        document.body.appendChild(t);
+      }
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(t._tm);
+      t._tm = setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(
+          () => showToast('链接已复制'),
+          () => fallbackCopy(text)
+        );
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('链接已复制');
+      } catch (e) {
+        showToast('请手动复制地址栏链接');
+      }
+      ta.remove();
+    }
+
+    // 8. Share Button + URL Seed Restore
+    const paramsFromUrl = new URLSearchParams(window.location.search);
+    const hasSeedFromUrl = paramsFromUrl.has('seed') && paramsFromUrl.get('seed').trim().length > 0;
+    if (hasSeedFromUrl && seedInput) {
+      seedInput.value = paramsFromUrl.get('seed').trim();
+    }
+    if (hasSeedFromUrl) {
+      document.querySelectorAll('[data-param]').forEach((el) => {
+        if (!el.id || !paramsFromUrl.has(el.id)) return;
+        const val = paramsFromUrl.get(el.id);
+        if (el.type === 'checkbox') {
+          el.checked = val === '1' || val === 'true';
+        } else {
+          el.value = val;
+        }
+        const valSpan = document.querySelector(`[data-val-for="${el.id}"]`);
+        if (valSpan) {
+          if (el.tagName === 'SELECT') {
+            const txt = el.options[el.selectedIndex]?.text || el.value;
+            valSpan.textContent = txt.split('（')[0];
+          } else {
+            valSpan.textContent = el.value + (el.dataset.unit || '');
+          }
+        }
+      });
+    }
+
+    const btnShare = document.getElementById('btnShare');
+    if (btnShare) {
+      btnShare.addEventListener('click', () => {
+        const u = new URL(window.location.href);
+        u.search = '';
+        u.searchParams.set('seed', ensureSeed());
+        document.querySelectorAll('[data-param]').forEach((el) => {
+          if (!el.id) return;
+          if (el.type === 'checkbox') u.searchParams.set(el.id, el.checked ? '1' : '0');
+          else u.searchParams.set(el.id, el.value);
+        });
+        copyText(u.toString());
+      });
+    }
+
+    // 9. Export Buttons
     const btnPNG = document.getElementById('btnExportPNG');
     const btnTXT = document.getElementById('btnExportTXT');
     if (btnPNG) {
@@ -241,7 +324,7 @@
     if (btnTXT && onExportTXT) btnTXT.addEventListener('click', () => onExportTXT(ensureSeed()));
 
     // Initial generation after initWorkbench returns so caller's `ui` binding is ready
-    queueMicrotask(() => triggerRender(true));
+    queueMicrotask(() => triggerRender(!hasSeedFromUrl));
     // Labels are drawn on canvas with a web font; redraw once it has loaded so text never uses the fallback face.
     if (document.fonts && document.fonts.ready) {
       document.fonts.load('700 16px "Noto Serif SC"').then(() => triggerRender(false), () => {});

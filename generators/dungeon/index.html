@@ -5,15 +5,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>地牢生成器 · 中文 TTRPG 地图生成器</title>
   <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="../../assets/style.css?v=4" />
+  <link rel="stylesheet" href="../../assets/style.css?v=5" />
 </head>
 <body class="workbench-page">
   <header class="topbar">
     <a class="brand" href="../../index.html">
-      <span>中文 TTRPG 地图生成器</span>
-      <span class="brand-badge">VTT 精绘版</span>
+      <span class="brand-title">中文TRPG地图生成器</span>
+      <span class="brand-sub">TRPG 地图工作台</span>
     </a>
     <nav id="suiteNav" class="nav-tabs"></nav>
+    <div class="hdr-acts">
+      <button class="ibtn" id="btnShare" type="button" title="复制此地图链接">
+        <svg viewBox="0 0 24 24"><path d="M4 12v8h16v-8"/><path d="M12 16V3"/><path d="M8 7l4-4 4 4"/></svg>
+        <span class="lbl">分享</span>
+      </button>
+    </div>
   </header>
 
   <div class="workbench">
@@ -129,7 +135,7 @@
   </div>
 
   <script src="../../assets/vtt-engine.js?v=3"></script>
-  <script src="../../assets/ui.js?v=4"></script>
+  <script src="../../assets/ui.js?v=5"></script>
   <script src="./dungeon.js?v=3"></script>
 </body>
 </html>
